@@ -1,6 +1,6 @@
 # HArmony Remote-NG
 
-A Home Assistant dashboard card for a Harmony Hub running Harmony NG. It pairs the original Remote WIP button layout with an expanding Neon LCD. The touchscreen follows the selected handset slot’s activity order, screen buttons, number pad, favourites and device pages. Commands use Home Assistant’s signed-in session and the installed [Harmony NG integration](https://github.com/alexdelprete/ha-harmony-ng).
+A Home Assistant dashboard card for a Harmony Hub running [Harmony-NG firmware](https://github.com/iranl/harmony-ng). It pairs the original Remote WIP button layout with an expanding Neon LCD. The touchscreen follows the selected handset slot’s activity order, screen buttons, number pad, favourites and device pages. Commands use Home Assistant’s signed-in session and the installed [Harmony NG integration](https://github.com/alexdelprete/ha-harmony-ng).
 
 <table align="center">
   <tr>
@@ -12,6 +12,10 @@ A Home Assistant dashboard card for a Harmony Hub running Harmony NG. It pairs t
     <td align="center" valign="top"><img src="docs/images/neon-collapsed.png" width="245" alt="Full Home Assistant remote with the Neon LCD collapsed to the active activity header"></td>
   </tr>
 </table>
+
+## Button layout
+
+I kept the numpad visible all the time because I find it more useful that way, especially with the LCD collapsed. Back and Exit did basically the same thing in my setup, so I kept a single Back button.
 
 ## Preview the Neon example
 
