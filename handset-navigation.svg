@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="nav-cluster" width="100%" viewBox="10 -112 1005 992" fill="#252525" stroke="#505050" stroke-width="8">
+    <defs>
+      <path id="nav-dpad-face" d="M619 62L834 277A151 151 0 0 1 834 491L619 706A151 151 0 0 1 405 706L190 491A151 151 0 0 1 190 277L405 62A151 151 0 0 1 619 62Z"/>
+      <path id="nav-side-rocker" d="M51 92H286Q328 92 302 118L167 253A184 184 0 0 0 167 515L302 650Q328 676 286 676H51Q19 676 19 644V124Q19 92 51 92Z"/>
+      <path id="nav-edge-key" d="M48 -101H456A29 29 0 0 1 485 -72V-31Q485 -16 472 -11A184 184 0 0 0 390 31L383 37Q374 46 360 46H48A29 29 0 0 1 19 17V-72A29 29 0 0 1 48 -101Z"/>
+      <mask id="nav-dpad-inset" maskUnits="userSpaceOnUse" x="10" y="-112" width="1005" height="992">
+        <use href="#nav-dpad-face" fill="white" stroke="black" stroke-width="34"/>
+      </mask>
+      <clipPath id="vol-clip"><use href="#nav-side-rocker"/></clipPath>
+      <clipPath id="ch-clip"><use href="#nav-side-rocker" transform="translate(1024) scale(-1 1)"/></clipPath>
+      <clipPath id="dpad-clip"><use href="#nav-dpad-face"/></clipPath>
+    </defs>
+    <use class="sf nav-face-tl" href="#nav-edge-key"/>
+    <use class="sf nav-face-tr" href="#nav-edge-key" transform="translate(1024) scale(-1 1)"/>
+    <use class="sf nav-face-bl" href="#nav-edge-key" transform="translate(0 768) scale(1 -1)"/>
+    <use class="sf nav-face-br" href="#nav-edge-key" transform="translate(1024 768) scale(-1 -1)"/>
+    <use class="sf" href="#nav-side-rocker"/>
+    <use class="sf" href="#nav-side-rocker" transform="translate(1024) scale(-1 1)"/>
+    <use class="diamond" href="#nav-dpad-face" stroke-width="50" mask="url(#nav-dpad-inset)"/>
+    <!-- NAVIGATION_HIT_AREAS -->
+    <circle class="okc" fill="#1c1c1c" cx="512.5" cy="384" r="145.725" id="ok-btn"/>
+    <g class="nav-labels" fill="#aaa" stroke="none" font-family="system-ui, sans-serif" font-size="48" font-weight="600" text-anchor="middle" dominant-baseline="central" aria-hidden="true">
+      <text x="63" y="338">V</text>
+      <text x="63" y="394">O</text>
+      <text x="63" y="450">L</text>
+      <text x="956" y="353">CH</text>
+      <line x1="930" y1="397" x2="982" y2="397" stroke="#aaa" stroke-width="6" opacity=".6"/>
+      <text x="956" y="441">PG</text>
+      <text font-size="86" font-weight="400" x="151" y="166">+</text>
+      <text font-size="86" font-weight="400" x="874" y="166">+</text>
+      <text font-size="86" font-weight="400" x="151" y="602">−</text>
+      <text font-size="86" font-weight="400" x="874" y="602">−</text>
+      <text font-size="50" font-weight="400" x="512.5" y="131">▲</text>
+      <text font-size="50" font-weight="400" x="281.35" y="384">◀</text>
+      <text font-size="50" font-weight="400" x="743.65" y="384">▶</text>
+      <text font-size="50" font-weight="400" x="512.5" y="637">▼</text>
+      <text font-size="64" font-weight="400" x="512.5" y="384">OK</text>
+    </g>
+  </svg>

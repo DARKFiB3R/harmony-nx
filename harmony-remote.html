@@ -43,8 +43,12 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     position: relative;
+    --key-face: #252525;
+    --key-edge: #505050;
+    --key-gap: 5px;
+    --key-height: 32px;
   }
 
   /* ── Neon touchscreen ── */
@@ -185,79 +189,129 @@
   .dnd-over { outline: 1px solid #51e6ff; }
 
   /* ── Remote buttons ── */
-  .row { display: flex; gap: 5px; width: 100%; }
-  .rb {
-    -webkit-appearance: none;
+  .row { display: flex; gap: var(--key-gap); width: 100%; }
+  .rb, .cb {
     appearance: none;
-    background-color: #252525;
-    border: 2px solid #505050;
+    background: var(--key-face);
+    border: 2px solid var(--key-edge);
     border-radius: 7px;
     color: #aaa;
     cursor: pointer;
-    font-size: 11px;
-    font-family: inherit;
-    height: 32px;
-    padding: 0;
-    transition: background-color .07s, color .07s;
-    flex: 1;
     min-width: 0;
+    padding: 0;
+    flex: 1;
+    transition: background-color .12s, color .12s, border-color .12s;
+  }
+  .rb {
+    height: var(--key-height);
     display: flex;
     align-items: center;
     justify-content: center;
+    font: inherit;
+    font-size: 11px;
     line-height: 1;
   }
-  .rb:hover { background-color: #2e2e2e; color: #fff; }
-  .rb:active { background-color: rgba(0,160,220,0.4); color: #0cf; border-color: rgba(0,200,255,0.5); }
-  .rb svg { pointer-events: none; }
-  .pill { border-radius: 17px; height: 36px; }
-  .div { width: 100%; height: 1px; background: #1e1e1e; flex-shrink: 0; }
-  .cb {
-    -webkit-appearance: none;
-    appearance: none;
-    background-color: #252525;
-    border: 2px solid #505050;
-    border-radius: 7px;
-    height: 18px;
-    flex: 1;
-    min-width: 0;
-    cursor: pointer;
-    padding: 0;
-    transition: filter .1s;
-    position: relative;
+  :is(.rb, .cb):not(:disabled):is(:hover, :active) {
+    background: #303030;
+    border-color: #777;
+    color: #fff;
   }
-  .cb:hover { filter: brightness(1.2); }
-  .cb:active { filter: brightness(1.5); }
-  .cb-ring {
-    position: absolute;
-    inset: 2px;
-    border: 2px solid transparent;
-    border-radius: 5px;
-    pointer-events: none;
+  :is(.rb, .cb, .pp):focus-visible {
+    outline: 2px solid #aaa;
+    outline-offset: -3px;
+  }
+  .rb svg, .pp svg { pointer-events: none; }
+
+  .rocker-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 43px minmax(0, 1fr);
+    grid-template-rows: repeat(2, var(--key-height));
+    gap: var(--key-gap);
+    width: 100%;
+    padding-top: 5px;
+    border-top: 1px solid #222;
+  }
+  .split-rocker {
+    grid-area: 1 / 2 / span 2;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    border: 2px solid var(--key-edge);
+    border-radius: 7px;
+    overflow: hidden;
+    background: var(--key-face);
   }
   .pp {
-    position: absolute;
-    left: 0; right: 0;
-    height: 50%;
+    appearance: none;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
     display: flex;
     align-items: center;
     justify-content: center;
     color: #aaa;
-    transition: background .07s;
     cursor: pointer;
+    transition: background-color .12s;
   }
-  .pp:hover { background: rgba(255,255,255,0.07); }
-  .pp:active { background: rgba(0,160,220,0.35); }
-  .pp svg { pointer-events: none; }
-  .sf { fill: #252525; stroke: #505050; stroke-width: 8; }
-  .diamond { fill: #282828; stroke: #505050; stroke-width: 8; }
-  .okc { fill: #1c1c1c; stroke: #505050; stroke-width: 8; transition: fill .08s; cursor: pointer; }
-  .okc:hover { fill: #262626; }
-  .okc:active { fill: rgba(0,150,220,0.3); }
-  .hit { fill: transparent; cursor: pointer; }
-  .hit:hover { fill: rgba(255,255,255,0.06); }
-  .hit:active { fill: rgba(0,150,220,0.22); }
-  .lbl { fill: #aaa; pointer-events: none; font-weight: 500; }
-  .eg { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; width: 100%; }
+  .pp + .pp { border-top: 1px solid var(--key-edge); }
+  .pp:is(:hover, :active) { background: #303030; }
+
+  .navigation { position: relative; width: 100%; }
+  .nav-cluster { display: block; width: 100%; height: auto; }
+  .navigation .nav-slot {
+    position: absolute;
+    width: 46%;
+    height: 15%;
+    border: 0;
+    background: transparent;
+  }
+  .nav-slot.top { top: 1%; font-size: 10px; letter-spacing: .5px; }
+  .nav-slot.bottom { bottom: 1%; }
+  .nav-slot.left { left: 1%; }
+  .nav-slot.right { right: 1%; }
+  .navigation .nav-slot:is(:hover, :active) { background: transparent; }
+  .navigation:has(.nav-slot.top.left:is(:hover, :active, :focus-visible)) .nav-face-tl,
+  .navigation:has(.nav-slot.top.right:is(:hover, :active, :focus-visible)) .nav-face-tr,
+  .navigation:has(.nav-slot.bottom.left:is(:hover, :active, :focus-visible)) .nav-face-bl,
+  .navigation:has(.nav-slot.bottom.right:is(:hover, :active, :focus-visible)) .nav-face-br {
+    fill: #303030;
+    stroke: #777;
+  }
+
+  .sf, .diamond, .okc { fill: var(--key-face); stroke: var(--key-edge); }
+  .okc { fill: #1c1c1c; transition: fill .12s; cursor: pointer; }
+  .okc:is(:hover, :active) { fill: #303030; }
+  .hit { fill: transparent; stroke: none; cursor: pointer; }
+  .hit:is(:hover, :active) { fill: rgba(255,255,255,0.08); }
+  .nav-labels { pointer-events: none; }
+  .eg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--key-gap); width: 100%; }
+  .guide-keys {
+    gap: 0;
+    border: 2px solid var(--key-edge);
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--key-face);
+  }
+  .guide-keys > .rb {
+    height: 24px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .guide-keys > .rb + .rb { border-left: 1px solid var(--key-edge); }
+
+  .cb { height: 18px; position: relative; }
+  .cb-ring {
+    position: absolute;
+    inset: 3px 6px;
+    border: 2px solid var(--ring-color, transparent);
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  .cb:not(:disabled) .cb-ring {
+    box-shadow: 0 0 4px color-mix(in srgb, var(--ring-color, transparent) 55%, transparent);
+  }
+  .guide-keys > .rb:disabled { color: #666; cursor: default; }
 
   /* ── Lights cluster ── */
   .light-sel {
@@ -404,7 +458,6 @@
     </div><!-- #lcd-body -->
   </div><!-- .screen -->
 
-  <div class="div"></div>
 
   <div class="row">
     <button class="rb" onclick="cmd('PowerOff')">
@@ -412,19 +465,18 @@
     </button>
     <button class="rb" onclick="cmd('Menu')">Menu</button>
   </div>
-  <div class="div"></div>
 
-  <div style="display:grid;grid-template-columns:1fr 43px 1fr;grid-template-rows:32px 32px;gap:5px;width:100%">
+  <div class="rocker-row">
     <button class="rb" onclick="cmd('SkipBack')">
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-skip-back"/></svg>
     </button>
-    <div style="grid-column:2;grid-row:1/3;position:relative;background:#252525;border:2px solid #505050;border-radius:7px;overflow:hidden">
-      <div class="pp" style="top:0" onclick="cmd('Play')">
+    <div class="split-rocker">
+      <button type="button" class="pp" aria-label="Play" onclick="cmd('Play')">
         <svg width="11" height="13" viewBox="0 0 11 13"><polygon points="0,0 11,6.5 0,13" fill="#aaa"/></svg>
-      </div>
-      <div class="pp" style="bottom:0" onclick="cmd('Pause')">
+      </button>
+      <button type="button" class="pp" aria-label="Pause" onclick="cmd('Pause')">
         <svg width="11" height="13" viewBox="0 0 11 13"><rect x="0" y="0" width="4" height="13" fill="#aaa" rx="0.5"/><rect x="7" y="0" width="4" height="13" fill="#aaa" rx="0.5"/></svg>
-      </div>
+      </button>
     </div>
     <button class="rb" onclick="cmd('SkipForward')">
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-skip-fwd"/></svg>
@@ -436,52 +488,27 @@
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="position:relative;top:2px"><use href="#ico-stop"/></svg>
     </button>
   </div>
-  <div class="div"></div>
 
-  <div class="row">
-    <button class="rb" style="font-size:10px;letter-spacing:.5px" onclick="actBtn()">ACTIVITIES</button>
-    <button class="rb" style="font-size:10px;letter-spacing:.5px" onclick="devBtn()">DEVICES</button>
-  </div>
-  <div class="div"></div>
-
-  <svg width="100%" viewBox="10 17 1005 734" style="flex:none">
-    <path class="sf" d="M51.68,26.5 L45.3,27.13 L39.16,28.99 L33.5,32.01 L28.55,36.08 L24.48,41.04 L21.45,46.7 L19.59,52.84 L18.96,59.22 L18.96,708.78 L19.59,715.17 L21.45,721.3 L24.48,726.96 L28.55,731.92 L33.5,735.99 L39.16,739.01 L45.3,740.87 L51.68,741.5 L288.59,741.5 L296.06,740.87 L303.33,738.998 L310.17,735.93 L316.41,731.77 L321.86,726.62 L326.37,720.62 L329.81,713.96 L332.09,706.81 L333.14,699.39 L332.93,691.89 L331.46,684.53 L328.79,677.52 L324.98,671.06 L320.14,665.33 L157.65,502.84 A185,185 0 0,1 157.65,265.16 L320.14,102.67 L324.98,96.94 L328.79,90.48 L331.46,83.47 L332.93,76.11 L333.14,68.62 L332.09,61.19 L329.81,54.04 L326.37,47.38 L321.86,41.39 L316.41,36.23 L310.17,32.07 L303.33,29.0 L296.06,27.13 L288.59,26.5 Z"/>
-    <text class="lbl" x="152" y="128" text-anchor="middle" dominant-baseline="central" font-size="130">+</text>
-    <text class="lbl" x="63" y="335" text-anchor="middle" dominant-baseline="central" font-size="52">V</text>
-    <text class="lbl" x="63" y="392" text-anchor="middle" dominant-baseline="central" font-size="52">O</text>
-    <text class="lbl" x="63" y="449" text-anchor="middle" dominant-baseline="central" font-size="52">L</text>
-    <text class="lbl" x="152" y="656" text-anchor="middle" dominant-baseline="central" font-size="105" font-weight="700">−</text>
-    <path class="sf" d="M735.41,26.5 L727.94,27.13 L720.68,29.0 L713.83,32.07 L707.59,36.23 L702.14,41.39 L697.63,47.48 L694.19,54.04 L691.91,61.19 L690.86,68.62 L691.07,76.11 L692.54,83.47 L695.21,90.48 L699.02,96.94 L703.86,102.67 L866.36,265.16 A185,185 0 0,1 866.36,502.84 L703.86,665.33 L699.02,671.06 L695.21,677.52 L692.54,684.53 L691.07,691.89 L690.86,699.39 L691.91,706.81 L694.19,713.96 L697.63,720.62 L702.14,726.62 L707.59,731.77 L713.83,735.93 L720.68,738.998 L727.94,740.87 L735.41,741.5 L972.32,741.5 L978.7,740.87 L984.84,739.01 L990.5,735.99 L995.45,731.92 L999.52,726.96 L1002.55,721.3 L1004.41,715.17 L1005.04,708.78 L1005.04,59.22 L1004.41,52.84 L1002.55,46.7 L999.52,41.04 L995.45,36.08 L990.5,32.01 L984.84,28.99 L978.7,27.13 L972.32,26.5 Z"/>
-    <text class="lbl" x="872" y="128" text-anchor="middle" dominant-baseline="central" font-size="130">+</text>
-    <text class="lbl" x="956" y="326" text-anchor="middle" dominant-baseline="central" font-size="52">CH</text>
-    <line x1="931" y1="392" x2="981" y2="392" stroke="#aaa" stroke-width="6" opacity="0.5"/>
-    <text class="lbl" x="956" y="458" text-anchor="middle" dominant-baseline="central" font-size="52">PG</text>
-    <text class="lbl" x="872" y="656" text-anchor="middle" dominant-baseline="central" font-size="105" font-weight="700">−</text>
-    <path class="diamond" d="M618.86,61.84 L834.16,277.14 A151.125,151.125 0 0,1 834.16,490.86 L618.86,706.16 A151.125,151.125 0 0,1 405.14,706.16 L189.84,490.86 A151.125,151.125 0 0,1 189.84,277.14 L405.14,61.84 A151.125,151.125 0 0,1 618.86,61.84 Z"/>
-    <circle class="okc" cx="512" cy="384" r="142" id="ok-btn"/>
-    <text x="512" y="384" text-anchor="middle" dominant-baseline="central" font-size="72" font-weight="500" fill="#aaa" style="pointer-events:none">OK</text>
-    <clipPath id="vol-clip"><path d="M51.68,26.5 L288.59,26.5 L296.06,27.13 L303.33,29.0 L310.17,32.07 L316.41,36.23 L321.86,41.39 L326.37,47.38 L329.81,54.04 L332.09,61.19 L333.14,68.62 L332.93,76.11 L331.46,83.47 L328.79,90.48 L324.98,96.94 L320.14,102.67 L157.65,265.16 A185,185 0 0,0 157.65,502.84 L320.14,665.33 L324.98,671.06 L328.79,677.52 L331.46,684.53 L332.93,691.89 L333.14,699.39 L332.09,706.81 L329.81,713.96 L326.37,720.52 L321.86,726.62 L316.41,731.77 L310.17,735.93 L303.33,738.998 L296.06,740.87 L288.59,741.5 L51.68,741.5 L45.3,740.87 L39.16,739.01 L33.5,735.99 L28.55,731.92 L24.48,726.96 L21.45,721.3 L19.59,715.17 L18.96,708.78 L18.96,59.22 L19.59,52.84 L21.45,46.7 L24.48,41.04 L28.55,36.08 L33.5,32.01 L39.16,28.99 L45.3,27.13 Z"/></clipPath>
-    <rect class="hit" x="10" y="17" width="340" height="367" clip-path="url(#vol-clip)" onmousedown="volPress('VolumeUp')" onmouseup="volRelease('VolumeUp')" onmouseleave="volRelease('VolumeUp')" ontouchstart="event.preventDefault();volPress('VolumeUp')" ontouchend="volRelease('VolumeUp')"/>
-    <rect class="hit" x="10" y="384" width="340" height="367" clip-path="url(#vol-clip)" onmousedown="volPress('VolumeDown')" onmouseup="volRelease('VolumeDown')" onmouseleave="volRelease('VolumeDown')" ontouchstart="event.preventDefault();volPress('VolumeDown')" ontouchend="volRelease('VolumeDown')"/>
-    <clipPath id="ch-clip"><path d="M735.41,26.5 L972.32,26.5 L978.7,27.13 L984.84,28.99 L990.5,32.01 L995.45,36.08 L999.52,41.04 L1002.55,46.7 L1004.41,52.84 L1005.04,59.22 L1005.04,708.78 L1004.41,715.17 L1002.55,721.3 L999.52,726.96 L995.45,731.92 L990.5,735.99 L984.84,739.01 L978.7,740.87 L972.32,741.5 L735.41,741.5 L727.94,740.87 L720.68,738.998 L713.83,735.93 L707.59,731.77 L702.14,726.62 L697.63,720.62 L694.19,713.96 L691.91,706.81 L690.86,699.39 L691.07,691.89 L692.54,684.53 L695.21,677.52 L699.02,671.06 L703.86,665.33 L866.36,502.84 A185,185 0 0,0 866.36,265.16 L703.86,102.67 L699.02,96.94 L695.21,90.48 L692.54,83.47 L691.07,76.11 L690.86,68.62 L691.91,61.19 L694.19,54.04 L697.63,47.38 L702.14,41.39 L707.59,36.23 L713.83,32.07 L720.68,29.0 L727.94,27.13 Z"/></clipPath>
-    <rect class="hit" x="689" y="17" width="330" height="367" clip-path="url(#ch-clip)" onmousedown="chPgBtn('ChannelUp')" onmouseup="stopRepeat()" onmouseleave="stopRepeat()" ontouchstart="event.preventDefault();chPgBtn('ChannelUp')" ontouchend="stopRepeat()"/>
-    <rect class="hit" x="689" y="384" width="330" height="367" clip-path="url(#ch-clip)" onmousedown="chPgBtn('ChannelDown')" onmouseup="stopRepeat()" onmouseleave="stopRepeat()" ontouchstart="event.preventDefault();chPgBtn('ChannelDown')" ontouchend="stopRepeat()"/>
-    <clipPath id="dpad-clip"><path clip-rule="evenodd" d="M618.86,61.84 L834.16,277.14 A151.125,151.125 0 0,1 834.16,490.86 L618.86,706.16 A151.125,151.125 0 0,1 405.14,706.16 L189.84,490.86 A151.125,151.125 0 0,1 189.84,277.14 L405.14,61.84 A151.125,151.125 0 0,1 618.86,61.84 Z M512,242 A142,142 0 1,0 512,526 A142,142 0 1,0 512,242 Z"/></clipPath>
-    <circle class="hit" cx="512" cy="384" r="400" clip-path="url(#dpad-clip)" onmousedown="dpadStart(event)" onmouseup="stopRepeat()" onmouseleave="stopRepeat()" ontouchstart="event.preventDefault();dpadStart(event)" ontouchend="stopRepeat()"/>
-  </svg>
-  <div class="div"></div>
-
-  <div class="row">
-    <button class="rb" onclick="muteCmd()">
+  <div class="navigation">
+    <!-- HANDSET_NAVIGATION -->
+    <template id="navigation-hit-areas">
+    <rect class="hit" x="10" y="47" width="340" height="337" clip-path="url(#vol-clip)" onmousedown="volPress('VolumeUp')" onmouseup="volRelease('VolumeUp')" onmouseleave="volRelease('VolumeUp')" ontouchstart="event.preventDefault();volPress('VolumeUp')" ontouchend="volRelease('VolumeUp')"/>
+    <rect class="hit" x="10" y="384" width="340" height="337" clip-path="url(#vol-clip)" onmousedown="volPress('VolumeDown')" onmouseup="volRelease('VolumeDown')" onmouseleave="volRelease('VolumeDown')" ontouchstart="event.preventDefault();volPress('VolumeDown')" ontouchend="volRelease('VolumeDown')"/>
+    <rect class="hit" x="689" y="47" width="330" height="337" clip-path="url(#ch-clip)" onmousedown="chPgBtn('ChannelUp')" onmouseup="stopRepeat()" onmouseleave="stopRepeat()" ontouchstart="event.preventDefault();chPgBtn('ChannelUp')" ontouchend="stopRepeat()"/>
+    <rect class="hit" x="689" y="384" width="330" height="337" clip-path="url(#ch-clip)" onmousedown="chPgBtn('ChannelDown')" onmouseup="stopRepeat()" onmouseleave="stopRepeat()" ontouchstart="event.preventDefault();chPgBtn('ChannelDown')" ontouchend="stopRepeat()"/>
+    <circle class="hit" cx="512" cy="384" r="400" clip-path="url(#dpad-clip)" mask="url(#nav-dpad-inset)" onmousedown="dpadStart(event)" onmouseup="stopRepeat()" onmouseleave="stopRepeat()" ontouchstart="event.preventDefault();dpadStart(event)" ontouchend="stopRepeat()"/>
+    </template>
+    <button class="rb nav-slot top left" onclick="actBtn()">ACTIVITIES</button>
+    <button class="rb nav-slot top right" onclick="devBtn()">DEVICES</button>
+    <button class="rb nav-slot bottom left" onclick="muteCmd()">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-vol-off"/></svg>
     </button>
-    <button class="rb" id="back-b" onclick="cmd('Back')">
+    <button class="rb nav-slot bottom right" id="back-b" onclick="cmd('Back')">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-back"/></svg>
     </button>
   </div>
-  <div class="div"></div>
 
-  <div class="eg">
+  <div class="eg guide-keys">
     <button class="rb" id="dvr-b"   onclick="cmd('DVR')">DVR</button>
     <button class="rb" id="guide-b" onclick="cmd('Guide')">Guide</button>
     <button class="rb" id="info-b"  onclick="cmd('Info')">Info</button>
@@ -509,10 +536,9 @@
     <button class="cb" id="blue-b"   onclick="cmd('Blue')"   aria-label="Blue"  ><span class="cb-ring" id="blue-ring"></span></button>
   </div>
 
-  <div class="div"></div>
 
   <!-- ── Lights + Sockets cluster ── -->
-  <div style="display:grid;grid-template-columns:1fr 43px 1fr;grid-template-rows:32px 32px;gap:5px;width:100%">
+  <div class="rocker-row">
 
     <!-- Front Light: tap = select, hold = toggle -->
     <button class="rb" id="light-front-btn"
@@ -522,13 +548,13 @@
     </button>
 
     <!-- Brightness rocker — spans both rows -->
-    <div style="grid-column:2;grid-row:1/3;position:relative;background:#252525;border:2px solid #505050;border-radius:7px;overflow:hidden">
-      <div class="pp" style="top:0"
+    <div class="split-rocker">
+      <div class="pp"
         onmousedown="brightPress(5,event)" onmouseup="brightStop()" onmouseleave="brightStop()"
         ontouchstart="brightPress(5,event)" ontouchend="brightStop()">
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-sun"/></svg>
       </div>
-      <div class="pp" style="bottom:0"
+      <div class="pp"
         onmousedown="brightPress(-5,event)" onmouseup="brightStop()" onmouseleave="brightStop()"
         ontouchstart="brightPress(-5,event)" ontouchend="brightStop()">
         <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-sun"/></svg>
@@ -582,7 +608,7 @@ const BED_ACTS = (stock.activities || []).map(activity => ({
   dvr: Boolean(activity.dvr),
   favorites: activity.favorites || [],
 }));
-const COL_ON  = { r:'#cc2222', g:'#229922', y:'#ccaa00', b:'#2244cc' };
+const COL_ON  = { r:'#f27171', g:'#6ecf80', y:'#f2cd69', b:'#76b9fa' };
 const COL_OFF = { r:'rgba(180,40,40,0.35)', g:'rgba(40,160,40,0.35)',
                   y:'rgba(190,160,0,0.35)', b:'rgba(40,60,200,0.35)' };
 
@@ -907,14 +933,13 @@ function renderActivity() {
     const el = document.getElementById(id);
     const key = id === 'dvr-b' ? 'DVR' : el.textContent;
     const on = hub === 'lr' ? Boolean(commandBinding(key)) : cur.dvr;
-    el.style.backgroundColor = on ? '#252525' : '#1e1e1e';
-    el.style.color = on ? '#aaa' : '#444';
-    el.style.pointerEvents = on ? 'auto' : 'none';
+    el.disabled = !on;
   });
   [['red','Red'], ['green','Green'], ['yellow','Yellow'], ['blue','Blue']].forEach(([id, key]) => {
     const on = hub === 'lr' ? Boolean(commandBinding(key)) : cur.dvr;
-    document.getElementById(id + '-ring').style.borderColor = (on ? COL_ON : COL_OFF)[id[0]];
-    document.getElementById(id + '-b').style.pointerEvents = on ? 'auto' : 'none';
+    const ring = document.getElementById(id + '-ring');
+    ring.style.setProperty('--ring-color', (on ? COL_ON : COL_OFF)[id[0]]);
+    document.getElementById(id + '-b').disabled = !on;
   });
   if (lcdOpen) lcdGoPage(lcdPage);
   else renderLCDNav();

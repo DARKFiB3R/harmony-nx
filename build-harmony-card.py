@@ -97,6 +97,21 @@ def tpl(s):
 
 # ── Build ─────────────────────────────────────────────────────────────────────
 
+def inline_navigation(body):
+    """Combine the master key drawing and the card's own hit areas."""
+    drawing_marker = '<!-- HANDSET_NAVIGATION -->'
+    hit_template = re.compile(r'<template id="navigation-hit-areas">(.*?)</template>', re.DOTALL)
+    matches = list(hit_template.finditer(body))
+    drawing = (HERE / 'handset-navigation.svg').read_text(encoding='utf-8')
+    hit_marker = '<!-- NAVIGATION_HIT_AREAS -->'
+    if body.count(drawing_marker) != 1 or len(matches) != 1 or drawing.count(hit_marker) != 1:
+        raise SystemExit('Expected one navigation drawing and one hit-area template')
+    hits = matches[0].group(1).strip()
+    return hit_template.sub('', body, count=1).replace(
+        drawing_marker, drawing.replace(hit_marker, hits).strip(), 1
+    )
+
+
 def build():
     if not HTML_IN.exists():
         raise SystemExit(f'ERROR: {HTML_IN} not found')
@@ -105,7 +120,7 @@ def build():
     css, body_html, script = extract_sections(content)
 
     parser = EventStripper()
-    parser.feed(body_html)
+    parser.feed(inline_navigation(body_html))
     clean_html, wire_lines = parser.result()
     wire_block = '\n'.join(wire_lines)
 
