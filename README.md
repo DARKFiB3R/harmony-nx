@@ -52,6 +52,12 @@ After changing the touchscreen mapping on the hub, rerun the export and reload t
 
 The export includes labels, command names, bindings, layout settings and display icons. The hub credentials and low-level command definitions stay in Home Assistant and on the Hub. Keep private config files and rollback archives outside this repository.
 
+## LCD status bar
+
+Set the card's `console_url` to your Harmony NG web console address. The LCD cog opens it in a new browser tab. The connection icon opens the hub selector and command log.
+
+The clock uses Home Assistant's configured time zone. The optional `status.battery_entity` and `status.charging_entity` show the handset's battery percentage and charging state. Set `status.signal_entity` if you have a handset signal-strength sensor in dBm or percent. Without that sensor, the bars indicate whether the hub is available to Home Assistant.
+
 ## Artwork
 
 Neon wallpaper, tiles and original icons by DARKFiB3R. See [asset licences and credits](neon/LICENSES.md) for bundled artwork and third-party notices.

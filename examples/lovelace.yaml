@@ -2,6 +2,11 @@ type: custom:harmony-remote-ng-card
 entity: remote.living_room
 activity_entity: select.living_room_harmony_hub_activity
 example_artwork: true
+console_url: http://harmony-hub.local:8089 # Use your hub web console address.
+status:
+  battery_entity: sensor.living_room_harmony_elite_battery
+  charging_entity: binary_sensor.living_room_harmony_elite_charging
+  # signal_entity: sensor.your_handset_signal # Optional sensor in dBm or percent.
 home_controls:
   front_light: light.front_light
   back_light: light.back_light

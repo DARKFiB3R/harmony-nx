@@ -51,6 +51,16 @@
     --key-height: 32px;
   }
 
+  .remote-wordmark {
+    color: #e4e0dc;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -.04em;
+    line-height: 1.5;
+    text-align: center;
+    width: 100%;
+  }
+
   /* ── Neon touchscreen ── */
   .screen {
     width: 100%;
@@ -62,15 +72,41 @@
     border-radius: 8px;
     overflow: hidden;
   }
-  #lcd-header {
-    min-height: 28px;
-    padding: 0 4px;
+  #lcd-header { background: #0c1025; border-bottom: 1px solid #393459; }
+  .lcd-header-row {
+    min-height: 25px;
+    padding: 0 5px;
     display: flex;
     align-items: center;
-    gap: 3px;
-    background: #0c1025;
-    border-bottom: 1px solid #393459;
+    gap: 5px;
   }
+  .lcd-status-row { border-bottom: 1px solid #222743; }
+  #lcd-settings, #lcd-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #f5f5ff;
+  }
+  #lcd-settings { min-width: 20px; margin-right: auto; }
+  #lcd-settings[aria-disabled="true"] { color: #8586a2; }
+  #lcd-settings svg, #lcd-link svg, #lcd-battery svg { display: block; }
+  #lcd-settings:focus-visible { outline: 2px solid #51e6ff; outline-offset: 1px; }
+  #lcd-link { color: #51e6ff; }
+  #lcd-link rect { opacity: .22; }
+  #lcd-link[data-bars="1"] rect:first-child,
+  #lcd-link[data-bars="2"] rect:nth-child(-n+2),
+  #lcd-link[data-bars="3"] rect:nth-child(-n+3),
+  #lcd-link[data-bars="4"] rect { opacity: 1; }
+  #lcd-battery {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: #c6cce8;
+    font-variant-numeric: tabular-nums;
+  }
+  #lcd-battery-level { fill: #51e6ff; }
+  #lcd-battery[data-charging="true"] #lcd-battery-level { fill: #79e8a1; }
+  #lcd-clock { min-width: 29px; text-align: right; font-variant-numeric: tabular-nums; }
   #lcd-act-name {
     flex: 1;
     overflow: hidden;
@@ -110,7 +146,7 @@
     scrollbar-width: thin;
     scrollbar-color: #49466d transparent;
   }
-  .lcd-page[hidden], #home-pager[hidden], #lcd-dots[hidden], .hub-btn[hidden] { display: none; }
+  #lcd-pages > .lcd-page[hidden], #home-pager[hidden], #lcd-dots[hidden], .hub-btn[hidden] { display: none; }
   #lp-macros { container-type: size; }
   #lp-activities { overflow: hidden; display: grid; grid-template-rows: minmax(0, 1fr) 18px; }
   #act-lcd-list { overflow: auto; scrollbar-width: none; scroll-snap-type: y mandatory; }
@@ -395,14 +431,39 @@
 
 <div class="rm-wrap"><div class="rm">
 
-  <div class="row"></div>
+  <div class="remote-wordmark">HArmony-NX</div>
 
   <div class="screen" id="lcd">
     <div id="lcd-header">
-      <button class="lcd-icon-btn" id="lcd-settings" onclick="openSettings()" aria-label="Remote settings">⚙</button>
-      <span id="lcd-act-name">Remote</span>
-      <div id="lcd-dots" aria-label="Touchscreen pages"></div>
-      <button class="lcd-icon-btn" id="lcd-toggle-btn" onclick="lcdToggle()" aria-label="Expand touchscreen" aria-expanded="false">▾</button>
+      <div class="lcd-header-row lcd-status-row">
+        <a class="lcd-icon-btn" id="lcd-settings" target="_blank" rel="noopener noreferrer"
+           aria-label="Open Harmony Hub console in a new tab" aria-disabled="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path stroke-linejoin="round" d="M10 3h4l.8 2.5 2 .8 2.4-1.1 2 3.4-1.8 1.8v2.3l1.8 1.8-2 3.4-2.4-1.1-2 .8L14 20h-4l-.8-2.4-2-.8-2.4 1.1-2-3.4 1.8-1.8v-2.3L2.8 8.6l2-3.4 2.4 1.1 2-.8z"/>
+            <circle cx="12" cy="11.5" r="3"/>
+          </svg>
+        </a>
+        <button class="lcd-icon-btn" id="lcd-link" onclick="openRemoteControls()" aria-label="Hub selector and command log">
+          <svg width="15" height="13" viewBox="0 0 15 13" fill="currentColor" aria-hidden="true">
+            <rect x="0" y="9" width="2.5" height="3"/><rect x="4" y="7" width="2.5" height="5"/>
+            <rect x="8" y="4" width="2.5" height="8"/><rect x="12" y="1" width="2.5" height="11"/>
+          </svg>
+        </button>
+        <span id="lcd-battery" role="img" aria-label="Handset battery unavailable">
+          <svg width="19" height="12" viewBox="0 0 21 13" aria-hidden="true">
+            <rect x="1" y="2" width="17" height="9" rx="1.2" fill="none" stroke="currentColor"/>
+            <rect x="19" y="4.5" width="1.6" height="4" rx=".4" fill="currentColor"/>
+            <rect id="lcd-battery-level" x="3" y="4" width="0" height="5" rx=".5"/>
+          </svg>
+          <span id="lcd-battery-value" aria-hidden="true">—</span>
+        </span>
+        <time id="lcd-clock"></time>
+      </div>
+      <div class="lcd-header-row">
+        <span id="lcd-act-name">Remote</span>
+        <div id="lcd-dots" aria-label="Touchscreen pages"></div>
+        <button class="lcd-icon-btn" id="lcd-toggle-btn" onclick="lcdToggle()" aria-label="Expand touchscreen" aria-expanded="false">▾</button>
+      </div>
     </div>
     <div id="lcd-body" inert>
       <div id="lcd-body-inner">
@@ -983,11 +1044,13 @@ function setHub(h) {
   confirmActivity = null;
   homePage = 0;
   syncedActivity = undefined;
-  if (host?.hass) syncHass(host.hass);
+  configureConsoleLink();
+  if (host.hass) syncHass(host.hass);
 }
 
 function syncHass(hass) {
   if (config.demo) return;
+  renderStatus(hass);
   if (!ordersLoaded) {
     loadOrdersFromHA(hass);
     ordersLoaded = true;
@@ -1080,9 +1143,90 @@ function lcdOpenToPage(page) {
   lcdGoPage(page);
 }
 
-function openSettings() {
+function openRemoteControls() {
   if (lcdOpen && lcdPage === 'dev') lcdGoPage('activities');
   else lcdOpenToPage('dev');
+}
+
+function configureConsoleLink() {
+  const link = document.getElementById('lcd-settings');
+  const address = hub === 'bed' ? stock.console_url || config.console_url : config.console_url;
+  let url;
+  try {
+    url = new URL(address);
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) url = undefined;
+  } catch {
+    // A dashboard can omit the console URL.
+  }
+  if (url) {
+    link.href = url.href;
+    link.removeAttribute('aria-disabled');
+    link.title = 'Open Harmony Hub console in a new tab';
+  } else {
+    link.removeAttribute('href');
+    link.setAttribute('aria-disabled', 'true');
+    link.title = 'Set console_url in the card configuration';
+  }
+}
+
+function renderStatus(hass) {
+  const settings = (hub === 'bed' ? stock.status : config.status) || {};
+  const states = hass?.states || {};
+  const battery = states[settings.battery_entity]?.state;
+  const percent = config.demo ? 87 : Number.parseFloat(battery);
+  const available = Number.isFinite(percent) && percent >= 0 && percent <= 100;
+  const charging = states[settings.charging_entity]?.state === 'on';
+  const batteryDisplay = document.getElementById('lcd-battery');
+  const batteryLabel = available
+    ? (config.demo ? 'Example battery ' : 'Handset battery ') + Math.round(percent) + '%' + (charging ? ', charging' : '')
+    : 'Handset battery unavailable';
+  batteryDisplay.setAttribute('aria-label', batteryLabel);
+  batteryDisplay.title = batteryLabel;
+  batteryDisplay.dataset.charging = String(charging);
+  document.getElementById('lcd-battery-value').textContent = available ? Math.round(percent) + '%' : '—';
+  document.getElementById('lcd-battery-level').setAttribute('width', available ? 13 * percent / 100 : 0);
+
+  const signal = states[settings.signal_entity];
+  const strength = Number.parseFloat(signal?.state);
+  const unit = signal?.attributes?.unit_of_measurement;
+  const remote = states[entity]?.state;
+  const connected = remote === 'on' || remote === 'off';
+  let bars = connected ? 1 : 0;
+  let signalLabel = connected ? 'Hub online, signal strength unavailable'
+    : remote === 'unavailable' ? 'Hub unavailable' : 'Hub connection unavailable';
+  if (config.demo) {
+    bars = 4;
+    signalLabel = 'Example signal';
+  } else if (connected && Number.isFinite(strength) && unit === 'dBm') {
+    bars = strength >= -55 ? 4 : strength >= -67 ? 3 : strength >= -78 ? 2 : 1;
+    signalLabel = 'Handset signal ' + strength + ' dBm';
+  } else if (connected && Number.isFinite(strength) && unit === '%' && strength >= 0 && strength <= 100) {
+    bars = Math.ceil(strength / 25);
+    signalLabel = 'Handset signal ' + strength + '%';
+  }
+  const indicator = document.getElementById('lcd-link');
+  indicator.dataset.bars = bars;
+  indicator.title = signalLabel + ' · Hub selector and command log';
+  indicator.setAttribute('aria-label', indicator.title);
+}
+
+let clockZone;
+let clockFormat;
+function renderClock() {
+  const zone = host.hass?.config?.time_zone;
+  if (!clockFormat || clockZone !== zone) {
+    clockZone = zone;
+    const options = {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'};
+    try {
+      clockFormat = new Intl.DateTimeFormat(undefined, {...options, timeZone: zone});
+    } catch {
+      clockFormat = new Intl.DateTimeFormat(undefined, options);
+    }
+  }
+  const now = new Date();
+  const clock = document.getElementById('lcd-clock');
+  clock.dateTime = now.toISOString();
+  clock.textContent = clockFormat.format(now);
 }
 
 let swipeStart;
@@ -1597,6 +1741,11 @@ for (const [id, target] of [
     button.classList.add('rb-placeholder');
   }
 }
+configureConsoleLink();
+renderStatus(host.hass);
+renderClock();
+const clockTimer = setInterval(renderClock, 10000);
+signal.addEventListener('abort', () => clearInterval(clockTimer), {once: true});
 renderActivity();
 host._updateRemote = syncHass;
 host._stopRemote = stopRepeat;
