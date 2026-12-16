@@ -2,6 +2,17 @@
 
 A Home Assistant dashboard card for a Harmony Hub running Harmony NG. It pairs the original Remote WIP button layout with an expanding Neon LCD. The touchscreen follows the selected handset slot’s activity order, screen buttons, number pad, favourites and device pages. Commands use Home Assistant’s signed-in session and the installed [Harmony NG integration](https://github.com/alexdelprete/ha-harmony-ng).
 
+<table align="center">
+  <tr>
+    <th>Neon LCD expanded</th>
+    <th>Neon LCD collapsed</th>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="docs/images/neon-expanded.png" width="245" alt="Full Home Assistant remote with the expanded Neon LCD showing six activity tiles"></td>
+    <td align="center" valign="top"><img src="docs/images/neon-collapsed.png" width="245" alt="Full Home Assistant remote with the Neon LCD collapsed to the active activity header"></td>
+  </tr>
+</table>
+
 ## Preview the Neon example
 
 Use Python 3.10 or later. From the repository root, run:
