@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="nav-cluster" width="100%" viewBox="10 -112 1005 992" fill="#252525" stroke="#505050" stroke-width="8">
     <defs>
       <path id="nav-dpad-face" d="M619 62L834 277A151 151 0 0 1 834 491L619 706A151 151 0 0 1 405 706L190 491A151 151 0 0 1 190 277L405 62A151 151 0 0 1 619 62Z"/>
-      <path id="nav-side-rocker" d="M51 92H286Q328 92 302 118L167 253A184 184 0 0 0 167 515L302 650Q328 676 286 676H51Q19 676 19 644V124Q19 92 51 92Z"/>
+      <path id="nav-side-rocker" d="M51 92H279.72A20 20 0 0 1 293.86 126.14L167 253A184 184 0 0 0 167 515L293.86 641.86A20 20 0 0 1 279.72 676H51Q19 676 19 644V124Q19 92 51 92Z"/>
       <path id="nav-edge-key" d="M48 -101H456A29 29 0 0 1 485 -72V-31Q485 -16 472 -11A184 184 0 0 0 390 31L383 37Q374 46 360 46H48A29 29 0 0 1 19 17V-72A29 29 0 0 1 48 -101Z"/>
       <mask id="nav-dpad-inset" maskUnits="userSpaceOnUse" x="10" y="-112" width="1005" height="992">
         <use href="#nav-dpad-face" fill="white" stroke="black" stroke-width="34"/>
