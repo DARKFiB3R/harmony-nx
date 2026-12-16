@@ -40,3 +40,9 @@ The export includes labels, command names, bindings, layout settings and display
 ## Artwork
 
 Neon wallpaper, tiles and original icons by DARKFiB3R. See [asset licences and credits](neon/LICENSES.md) for bundled artwork and third-party notices.
+
+## License
+
+The original project code, documentation and artwork are available under the
+[MIT License](LICENSE). Third-party assets retain the terms in
+[neon/LICENSES.md](neon/LICENSES.md).
