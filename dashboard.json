@@ -1,0 +1,14 @@
+{
+  "views": [
+    {
+      "title": "HArmony Remote-NG",
+      "type": "panel",
+      "cards": [
+        {
+          "type": "custom:harmony-remote-ng-card",
+          "entity": "remote.harmony_ng"
+        }
+      ]
+    }
+  ]
+}

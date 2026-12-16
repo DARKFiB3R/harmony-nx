@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HArmony Remote-NG</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html {
+    width: 100%;
+    min-height: 100%;
+    background: #1e1e1e !important;
+    background-color: #1e1e1e !important;
+  }
+
+  body {
+    width: 100%;
+    min-height: 100vh;
+    background: #1e1e1e !important;
+    background-color: #1e1e1e !important;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+  .rm-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    width: 100%;
+    background: #1e1e1e !important;
+    background-color: #1e1e1e !important;
+  }
+  .rm {
+    width: 220px;
+    background: #111;
+    border: 1px solid #1e1e1e;
+    border-radius: 32px;
+    padding: 14px 12px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    position: relative;
+  }
+
+  /* ── Neon touchscreen ── */
+  .screen {
+    width: 100%;
+    position: relative;
+    color: #f5f5ff;
+    font: 10px/1.2 system-ui, sans-serif;
+    background: #080d1c url('./neon/backgrounds/neon-1.png') center top / 100% auto;
+    border: 1px solid #393459;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  #lcd-header {
+    min-height: 28px;
+    padding: 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    background: #0c1025;
+    border-bottom: 1px solid #393459;
+  }
+  #lcd-act-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #f5f5ff;
+  }
+  #lcd-act-name.cmd-flash { color: #51e6ff; }
+  #lcd-dots { display: flex; gap: 3px; align-items: center; }
+  .screen button { font: inherit; cursor: pointer; color: inherit; }
+  .screen button:focus-visible { outline: 2px solid #51e6ff; outline-offset: -2px; }
+  .lcd-icon-btn, .lcd-dot, #home-pager button {
+    background: transparent;
+    border: 0;
+    min-width: 18px;
+    min-height: 22px;
+  }
+  .lcd-dot { min-width: 9px; }
+  .lcd-dot::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    border: 1px solid #c6cce8;
+  }
+  .lcd-dot[aria-current="true"]::before { background: #51e6ff; border-color: #51e6ff; }
+  #lcd-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .2s ease; }
+  #lcd-body.open { grid-template-rows: 1fr; }
+  #lcd-body-inner { min-height: 0; overflow: hidden; }
+  #lcd-pages { position: relative; aspect-ratio: 240 / 286; touch-action: pan-y; }
+  .lcd-page {
+    position: absolute;
+    inset: 0;
+    padding: 6px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #49466d transparent;
+  }
+  .lcd-page[hidden], #home-pager[hidden], #lcd-dots[hidden], .hub-btn[hidden] { display: none; }
+  #lp-macros { container-type: size; }
+  #lp-activities { overflow: hidden; display: grid; grid-template-rows: minmax(0, 1fr) 18px; }
+  #act-lcd-list { overflow: auto; scrollbar-width: none; scroll-snap-type: y mandatory; }
+  .home-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    height: 100%;
+    scroll-snap-align: start;
+  }
+  .home-tile {
+    --tile: url('./neon/grid/tile.png');
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) 1.2em;
+    align-items: center;
+    justify-items: center;
+    min-width: 0;
+    min-height: 0;
+    padding: 7px 6px 8px;
+    border: 0;
+    background: var(--tile) center / 100% 100% no-repeat;
+  }
+  .home-tile[aria-current="true"], .home-tile.confirming {
+    background-image: url('./neon/grid/tile_active_overlay.png'), var(--tile);
+    background-position: center;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+  .home-tile img { width: 68%; height: 100%; min-height: 0; object-fit: contain; }
+  .home-tile img.wide { width: 86%; }
+  .home-tile span {
+    grid-row: 2;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+  }
+  #home-pager { display: flex; align-items: center; justify-content: flex-end; gap: 3px; }
+  #home-pager button:disabled { opacity: .36; cursor: default; }
+  #home-pager button { min-height: 16px; }
+  .neon-heading { color: #51e6ff; padding: 3px 1px 6px; font-size: 11px; }
+  .ch-grid, #dev-list, #dev-cmds { display: grid; gap: 3px; }
+  #ch-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #numpad-grid { display: grid; height: calc(100% - 23px); gap: 4px; grid-template: repeat(4, 1fr) / repeat(3, 1fr); }
+  .ch-btn, .dev-list-item, .hub-btn, .dev-tab, #dev-back-btn {
+    min-width: 0;
+    min-height: 24px;
+    padding: 3px 4px;
+    background: #111832;
+    color: #51e6ff !important;
+    border: 1px solid #49466d;
+    overflow-wrap: anywhere;
+  }
+  .ch-btn:hover, .dev-list-item:hover, .hub-btn.on, .dev-tab.on {
+    background: #221839;
+    border-color: #51e6ff;
+    color: #f5f5ff !important;
+  }
+  #ch-grid .ch-btn { min-height: 48px; }
+  .ch-btn img { display: block; margin: auto; max-width: 100%; max-height: 33px; object-fit: contain; }
+  .dev-list-item { display: flex; align-items: center; gap: 5px; text-align: left; }
+  .dev-list-item img { width: 19px; height: 19px; object-fit: contain; }
+  .dev-list-item span { flex: 1; }
+  .dev-list-item b { margin-left: auto; color: #c6cce8; }
+  .dev-panel-hdr { display: flex; align-items: center; gap: 4px; margin-bottom: 5px; flex-wrap: wrap; }
+  #dev-target-label { flex: 1; }
+  .dev-tabs, .hub-toggle { display: flex; gap: 3px; }
+  .cfg-section + .cfg-section { margin-top: 9px; }
+  .cfg-label, .log-time { color: #c6cce8; }
+  #cmd-log { font: 9px/1.4 monospace; overflow-wrap: anywhere; }
+  .log-dev, .log-cmd { color: #51e6ff; }
+  .lcd-empty { color: #c6cce8; padding: 7px 2px; }
+  .dnd-src { opacity: .35; }
+  .dnd-over { outline: 1px solid #51e6ff; }
+
+  /* ── Remote buttons ── */
+  .row { display: flex; gap: 5px; width: 100%; }
+  .rb {
+    -webkit-appearance: none;
+    appearance: none;
+    background-color: #252525;
+    border: 2px solid #505050;
+    border-radius: 7px;
+    color: #aaa;
+    cursor: pointer;
+    font-size: 11px;
+    font-family: inherit;
+    height: 32px;
+    padding: 0;
+    transition: background-color .07s, color .07s;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+  .rb:hover { background-color: #2e2e2e; color: #fff; }
+  .rb:active { background-color: rgba(0,160,220,0.4); color: #0cf; border-color: rgba(0,200,255,0.5); }
+  .rb svg { pointer-events: none; }
+  .pill { border-radius: 17px; height: 36px; }
+  .div { width: 100%; height: 1px; background: #1e1e1e; flex-shrink: 0; }
+  .cb {
+    -webkit-appearance: none;
+    appearance: none;
+    background-color: #252525;
+    border: 2px solid #505050;
+    border-radius: 7px;
+    height: 18px;
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+    padding: 0;
+    transition: filter .1s;
+    position: relative;
+  }
+  .cb:hover { filter: brightness(1.2); }
+  .cb:active { filter: brightness(1.5); }
+  .cb-ring {
+    position: absolute;
+    inset: 2px;
+    border: 2px solid transparent;
+    border-radius: 5px;
+    pointer-events: none;
+  }
+  .pp {
+    position: absolute;
+    left: 0; right: 0;
+    height: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #aaa;
+    transition: background .07s;
+    cursor: pointer;
+  }
+  .pp:hover { background: rgba(255,255,255,0.07); }
+  .pp:active { background: rgba(0,160,220,0.35); }
+  .pp svg { pointer-events: none; }
+  .sf { fill: #252525; stroke: #505050; stroke-width: 8; }
+  .diamond { fill: #282828; stroke: #505050; stroke-width: 8; }
+  .okc { fill: #1c1c1c; stroke: #505050; stroke-width: 8; transition: fill .08s; cursor: pointer; }
+  .okc:hover { fill: #262626; }
+  .okc:active { fill: rgba(0,150,220,0.3); }
+  .hit { fill: transparent; cursor: pointer; }
+  .hit:hover { fill: rgba(255,255,255,0.06); }
+  .hit:active { fill: rgba(0,150,220,0.22); }
+  .lbl { fill: #aaa; pointer-events: none; font-weight: 500; }
+  .eg { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; width: 100%; }
+
+  /* ── Lights cluster ── */
+  .light-sel {
+    color: #ffcc44 !important;
+  }
+  .rb-placeholder {
+    opacity: 0.18;
+    pointer-events: none;
+  }
+
+
+</style>
+</head>
+<body>
+
+<!-- Inline SVG icon definitions — no external dependencies -->
+<svg style="display:none">
+  <defs>
+    <g id="ico-power">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M7 6a7.75 7.75 0 1 0 10 0"/>
+      <path d="M12 4l0 8"/>
+    </g>
+    <g id="ico-skip-back">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M20 5v14l-12 -7z"/>
+      <path d="M4 5l0 14"/>
+    </g>
+    <g id="ico-skip-fwd">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M4 5v14l12 -7z"/>
+      <path d="M20 5l0 14"/>
+    </g>
+    <g id="ico-stop">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M5 5m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z"/>
+    </g>
+    <g id="ico-circle">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/>
+    </g>
+    <g id="ico-vol-off">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M15 8a5 5 0 0 1 1.912 4.934m-1.377 2.602a5 5 0 0 1 -.535 .464"/>
+      <path d="M17.7 5a9 9 0 0 1 2.362 11.086m-1.676 2.299a9 9 0 0 1 -.686 .615"/>
+      <path d="M9.069 5.054l.431 -.554a.8 .8 0 0 1 1.5 .5v2m0 4v8a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l1.294 -1.664"/>
+      <path d="M3 3l18 18"/>
+    </g>
+    <g id="ico-back">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M9 14l-4 -4l4 -4"/>
+      <path d="M5 10h11a4 4 0 1 1 0 8h-1"/>
+    </g>
+    <g id="ico-bulb">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3"/>
+      <path d="M9.7 17l4.6 0"/>
+    </g>
+    <g id="ico-plug-uk">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <rect x="2.5" y="2.5" width="19" height="19" rx="2"/>
+      <rect x="10" y="5.5" width="4" height="3.5" rx="0.5"/>
+      <rect x="5" y="13" width="5.5" height="3.5" rx="0.5"/>
+      <rect x="13.5" y="13" width="5.5" height="3.5" rx="0.5"/>
+    </g>
+    <g id="ico-sun">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/>
+      <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/>
+    </g>
+    <g id="ico-blind">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path fill="currentColor" stroke="none" d="M3,2H21A1,1 0 0,1 22,3V5A1,1 0 0,1 21,6H20V13A1,1 0 0,1 19,14H13V16.17C14.17,16.58 15,17.69 15,19A3,3 0 0,1 12,22A3,3 0 0,1 9,19C9,17.69 9.83,16.58 11,16.17V14H5A1,1 0 0,1 4,13V6H3A1,1 0 0,1 2,5V3A1,1 0 0,1 3,2M12,18A1,1 0 0,0 11,19A1,1 0 0,0 12,20A1,1 0 0,0 13,19A1,1 0 0,0 12,18Z"/>
+    </g>
+  </defs>
+</svg>
+
+    <div id="act-list"></div>
+  </div>
+</div>
+
+<div class="rm-wrap"><div class="rm">
+
+  <div class="row"></div>
+
+  <div class="screen" id="lcd">
+    <div id="lcd-header">
+      <button class="lcd-icon-btn" id="lcd-settings" onclick="openSettings()" aria-label="Remote settings">⚙</button>
+      <span id="lcd-act-name">Remote</span>
+      <div id="lcd-dots" aria-label="Touchscreen pages"></div>
+      <button class="lcd-icon-btn" id="lcd-toggle-btn" onclick="lcdToggle()" aria-label="Expand touchscreen" aria-expanded="false">▾</button>
+    </div>
+    <div id="lcd-body" inert>
+      <div id="lcd-body-inner">
+        <div id="lcd-pages">
+          <section class="lcd-page" id="lp-activities" aria-label="Activities">
+            <div id="act-lcd-list"></div>
+            <div id="home-pager">
+              <button id="home-prev" onclick="stepHome(-1)" aria-label="Previous activity tiles">‹</button>
+              <span id="home-count"></span>
+              <button id="home-next" onclick="stepHome(1)" aria-label="More activity tiles">›</button>
+            </div>
+          </section>
+          <section class="lcd-page" id="lp-macros" aria-label="Screen buttons" hidden>
+            <div class="ch-grid" id="macro-grid"></div>
+          </section>
+          <section class="lcd-page" id="lp-numpad" aria-label="Number pad" hidden>
+            <h2 class="neon-heading">Number Pad</h2>
+            <div id="numpad-grid"></div>
+          </section>
+          <section class="lcd-page" id="lp-channels" aria-label="Favourites" hidden>
+            <h2 class="neon-heading">Favourites</h2>
+            <div class="ch-grid" id="ch-grid"></div>
+          </section>
+          <section class="lcd-page" id="lp-dev" aria-label="Remote settings" hidden>
+            <div class="cfg-section">
+              <h2 class="neon-heading">Hub</h2>
+              <div class="hub-toggle">
+                <button class="hub-btn on" id="hub-lr-btn" onclick="setHub('lr')">Harmony NG</button>
+                <button class="hub-btn" id="hub-bed-btn" onclick="setHub('bed')">Stock Harmony</button>
+              </div>
+            </div>
+            <div class="cfg-section">
+              <h2 class="neon-heading">Command Log</h2>
+              <div id="cmd-log"></div>
+            </div>
+          </section>
+          <section class="lcd-page" id="lp-devices" aria-label="Devices" hidden>
+            <div id="dev-list"></div>
+          </section>
+          <section class="lcd-page" id="lp-devcmds" aria-label="Device commands" hidden>
+            <div class="dev-panel-hdr">
+              <button id="dev-back-btn" onclick="lcdGoPage('devices')" aria-label="Back to devices">‹</button>
+              <span id="dev-target-label"></span>
+              <div class="dev-tabs">
+                <button class="dev-tab" id="tab-mapped" onclick="showDevTab('mapped')">Mapped</button>
+                <button class="dev-tab on" id="tab-all" onclick="showDevTab('all')">All</button>
+              </div>
+            </div>
+            <div id="dev-cmds"></div>
+          </section>
+        </div>
+      </div>
+    </div><!-- #lcd-body -->
+  </div><!-- .screen -->
+
+  <div class="div"></div>
+
+  <div class="row">
+    <button class="rb" onclick="cmd('PowerOff')">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-power"/></svg>
+    </button>
+    <button class="rb" onclick="cmd('Menu')">Menu</button>
+  </div>
+  <div class="div"></div>
+
+  <div style="display:grid;grid-template-columns:1fr 43px 1fr;grid-template-rows:32px 32px;gap:5px;width:100%">
+    <button class="rb" onclick="cmd('SkipBack')">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-skip-back"/></svg>
+    </button>
+    <div style="grid-column:2;grid-row:1/3;position:relative;background:#252525;border:2px solid #505050;border-radius:7px;overflow:hidden">
+      <div class="pp" style="top:0" onclick="cmd('Play')">
+        <svg width="11" height="13" viewBox="0 0 11 13"><polygon points="0,0 11,6.5 0,13" fill="#aaa"/></svg>
+      </div>
+      <div class="pp" style="bottom:0" onclick="cmd('Pause')">
+        <svg width="11" height="13" viewBox="0 0 11 13"><rect x="0" y="0" width="4" height="13" fill="#aaa" rx="0.5"/><rect x="7" y="0" width="4" height="13" fill="#aaa" rx="0.5"/></svg>
+      </div>
+    </div>
+    <button class="rb" onclick="cmd('SkipForward')">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-skip-fwd"/></svg>
+    </button>
+    <button class="rb" onclick="cmd('Record')" style="color:#aa3030">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aa3030" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="position:relative;top:2px"><use href="#ico-circle"/></svg>
+    </button>
+    <button class="rb" onclick="cmd('Stop')">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="position:relative;top:2px"><use href="#ico-stop"/></svg>
+    </button>
+  </div>
+  <div class="div"></div>
+
+  <div class="row">
+    <button class="rb" style="font-size:10px;letter-spacing:.5px" onclick="actBtn()">ACTIVITIES</button>
+    <button class="rb" style="font-size:10px;letter-spacing:.5px" onclick="devBtn()">DEVICES</button>
+  </div>
+  <div class="div"></div>
+
+  <svg width="100%" viewBox="10 17 1005 734" style="flex:none">
+    <path class="sf" d="M51.68,26.5 L45.3,27.13 L39.16,28.99 L33.5,32.01 L28.55,36.08 L24.48,41.04 L21.45,46.7 L19.59,52.84 L18.96,59.22 L18.96,708.78 L19.59,715.17 L21.45,721.3 L24.48,726.96 L28.55,731.92 L33.5,735.99 L39.16,739.01 L45.3,740.87 L51.68,741.5 L288.59,741.5 L296.06,740.87 L303.33,738.998 L310.17,735.93 L316.41,731.77 L321.86,726.62 L326.37,720.62 L329.81,713.96 L332.09,706.81 L333.14,699.39 L332.93,691.89 L331.46,684.53 L328.79,677.52 L324.98,671.06 L320.14,665.33 L157.65,502.84 A185,185 0 0,1 157.65,265.16 L320.14,102.67 L324.98,96.94 L328.79,90.48 L331.46,83.47 L332.93,76.11 L333.14,68.62 L332.09,61.19 L329.81,54.04 L326.37,47.38 L321.86,41.39 L316.41,36.23 L310.17,32.07 L303.33,29.0 L296.06,27.13 L288.59,26.5 Z"/>
+    <text class="lbl" x="152" y="128" text-anchor="middle" dominant-baseline="central" font-size="130">+</text>
+    <text class="lbl" x="63" y="335" text-anchor="middle" dominant-baseline="central" font-size="52">V</text>
+    <text class="lbl" x="63" y="392" text-anchor="middle" dominant-baseline="central" font-size="52">O</text>
+    <text class="lbl" x="63" y="449" text-anchor="middle" dominant-baseline="central" font-size="52">L</text>
+    <text class="lbl" x="152" y="656" text-anchor="middle" dominant-baseline="central" font-size="105" font-weight="700">−</text>
+    <path class="sf" d="M735.41,26.5 L727.94,27.13 L720.68,29.0 L713.83,32.07 L707.59,36.23 L702.14,41.39 L697.63,47.48 L694.19,54.04 L691.91,61.19 L690.86,68.62 L691.07,76.11 L692.54,83.47 L695.21,90.48 L699.02,96.94 L703.86,102.67 L866.36,265.16 A185,185 0 0,1 866.36,502.84 L703.86,665.33 L699.02,671.06 L695.21,677.52 L692.54,684.53 L691.07,691.89 L690.86,699.39 L691.91,706.81 L694.19,713.96 L697.63,720.62 L702.14,726.62 L707.59,731.77 L713.83,735.93 L720.68,738.998 L727.94,740.87 L735.41,741.5 L972.32,741.5 L978.7,740.87 L984.84,739.01 L990.5,735.99 L995.45,731.92 L999.52,726.96 L1002.55,721.3 L1004.41,715.17 L1005.04,708.78 L1005.04,59.22 L1004.41,52.84 L1002.55,46.7 L999.52,41.04 L995.45,36.08 L990.5,32.01 L984.84,28.99 L978.7,27.13 L972.32,26.5 Z"/>
+    <text class="lbl" x="872" y="128" text-anchor="middle" dominant-baseline="central" font-size="130">+</text>
+    <text class="lbl" x="956" y="326" text-anchor="middle" dominant-baseline="central" font-size="52">CH</text>
+    <line x1="931" y1="392" x2="981" y2="392" stroke="#aaa" stroke-width="6" opacity="0.5"/>
+    <text class="lbl" x="956" y="458" text-anchor="middle" dominant-baseline="central" font-size="52">PG</text>
+    <text class="lbl" x="872" y="656" text-anchor="middle" dominant-baseline="central" font-size="105" font-weight="700">−</text>
+    <path class="diamond" d="M618.86,61.84 L834.16,277.14 A151.125,151.125 0 0,1 834.16,490.86 L618.86,706.16 A151.125,151.125 0 0,1 405.14,706.16 L189.84,490.86 A151.125,151.125 0 0,1 189.84,277.14 L405.14,61.84 A151.125,151.125 0 0,1 618.86,61.84 Z"/>
+    <circle class="okc" cx="512" cy="384" r="142" id="ok-btn"/>
+    <text x="512" y="384" text-anchor="middle" dominant-baseline="central" font-size="72" font-weight="500" fill="#aaa" style="pointer-events:none">OK</text>
+    <clipPath id="vol-clip"><path d="M51.68,26.5 L288.59,26.5 L296.06,27.13 L303.33,29.0 L310.17,32.07 L316.41,36.23 L321.86,41.39 L326.37,47.38 L329.81,54.04 L332.09,61.19 L333.14,68.62 L332.93,76.11 L331.46,83.47 L328.79,90.48 L324.98,96.94 L320.14,102.67 L157.65,265.16 A185,185 0 0,0 157.65,502.84 L320.14,665.33 L324.98,671.06 L328.79,677.52 L331.46,684.53 L332.93,691.89 L333.14,699.39 L332.09,706.81 L329.81,713.96 L326.37,720.52 L321.86,726.62 L316.41,731.77 L310.17,735.93 L303.33,738.998 L296.06,740.87 L288.59,741.5 L51.68,741.5 L45.3,740.87 L39.16,739.01 L33.5,735.99 L28.55,731.92 L24.48,726.96 L21.45,721.3 L19.59,715.17 L18.96,708.78 L18.96,59.22 L19.59,52.84 L21.45,46.7 L24.48,41.04 L28.55,36.08 L33.5,32.01 L39.16,28.99 L45.3,27.13 Z"/></clipPath>
+    <rect class="hit" x="10" y="17" width="340" height="367" clip-path="url(#vol-clip)" onmousedown="volPress('VolumeUp')" onmouseup="volRelease('VolumeUp')" onmouseleave="volRelease('VolumeUp')" ontouchstart="event.preventDefault();volPress('VolumeUp')" ontouchend="volRelease('VolumeUp')"/>
+    <rect class="hit" x="10" y="384" width="340" height="367" clip-path="url(#vol-clip)" onmousedown="volPress('VolumeDown')" onmouseup="volRelease('VolumeDown')" onmouseleave="volRelease('VolumeDown')" ontouchstart="event.preventDefault();volPress('VolumeDown')" ontouchend="volRelease('VolumeDown')"/>
+    <clipPath id="ch-clip"><path d="M735.41,26.5 L972.32,26.5 L978.7,27.13 L984.84,28.99 L990.5,32.01 L995.45,36.08 L999.52,41.04 L1002.55,46.7 L1004.41,52.84 L1005.04,59.22 L1005.04,708.78 L1004.41,715.17 L1002.55,721.3 L999.52,726.96 L995.45,731.92 L990.5,735.99 L984.84,739.01 L978.7,740.87 L972.32,741.5 L735.41,741.5 L727.94,740.87 L720.68,738.998 L713.83,735.93 L707.59,731.77 L702.14,726.62 L697.63,720.62 L694.19,713.96 L691.91,706.81 L690.86,699.39 L691.07,691.89 L692.54,684.53 L695.21,677.52 L699.02,671.06 L703.86,665.33 L866.36,502.84 A185,185 0 0,0 866.36,265.16 L703.86,102.67 L699.02,96.94 L695.21,90.48 L692.54,83.47 L691.07,76.11 L690.86,68.62 L691.91,61.19 L694.19,54.04 L697.63,47.38 L702.14,41.39 L707.59,36.23 L713.83,32.07 L720.68,29.0 L727.94,27.13 Z"/></clipPath>
+    <rect class="hit" x="689" y="17" width="330" height="367" clip-path="url(#ch-clip)" onmousedown="chPgBtn('ChannelUp')" onmouseup="stopRepeat()" onmouseleave="stopRepeat()" ontouchstart="event.preventDefault();chPgBtn('ChannelUp')" ontouchend="stopRepeat()"/>
+    <rect class="hit" x="689" y="384" width="330" height="367" clip-path="url(#ch-clip)" onmousedown="chPgBtn('ChannelDown')" onmouseup="stopRepeat()" onmouseleave="stopRepeat()" ontouchstart="event.preventDefault();chPgBtn('ChannelDown')" ontouchend="stopRepeat()"/>
+    <clipPath id="dpad-clip"><path clip-rule="evenodd" d="M618.86,61.84 L834.16,277.14 A151.125,151.125 0 0,1 834.16,490.86 L618.86,706.16 A151.125,151.125 0 0,1 405.14,706.16 L189.84,490.86 A151.125,151.125 0 0,1 189.84,277.14 L405.14,61.84 A151.125,151.125 0 0,1 618.86,61.84 Z M512,242 A142,142 0 1,0 512,526 A142,142 0 1,0 512,242 Z"/></clipPath>
+    <circle class="hit" cx="512" cy="384" r="400" clip-path="url(#dpad-clip)" onmousedown="dpadStart(event)" onmouseup="stopRepeat()" onmouseleave="stopRepeat()" ontouchstart="event.preventDefault();dpadStart(event)" ontouchend="stopRepeat()"/>
+  </svg>
+  <div class="div"></div>
+
+  <div class="row">
+    <button class="rb" onclick="muteCmd()">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-vol-off"/></svg>
+    </button>
+    <button class="rb" id="back-b" onclick="cmd('Back')">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-back"/></svg>
+    </button>
+  </div>
+  <div class="div"></div>
+
+  <div class="eg">
+    <button class="rb" id="dvr-b"   onclick="cmd('DVR')">DVR</button>
+    <button class="rb" id="guide-b" onclick="cmd('Guide')">Guide</button>
+    <button class="rb" id="info-b"  onclick="cmd('Info')">Info</button>
+  </div>
+
+  <div class="eg">
+    <button class="rb" onclick="cmd('1')">1</button>
+    <button class="rb" onclick="cmd('2')">2</button>
+    <button class="rb" onclick="cmd('3')">3</button>
+    <button class="rb" onclick="cmd('4')">4</button>
+    <button class="rb" onclick="cmd('5')">5</button>
+    <button class="rb" onclick="cmd('6')">6</button>
+    <button class="rb" onclick="cmd('7')">7</button>
+    <button class="rb" onclick="cmd('8')">8</button>
+    <button class="rb" onclick="cmd('9')">9</button>
+    <button class="rb" onclick="cmd('Star')">*</button>
+    <button class="rb" onclick="cmd('0')">0</button>
+    <button class="rb" onclick="cmd('Pound')">#</button>
+  </div>
+
+  <div class="row">
+    <button class="cb" id="red-b"    onclick="cmd('Red')"    aria-label="Red"   ><span class="cb-ring" id="red-ring"></span></button>
+    <button class="cb" id="green-b"  onclick="cmd('Green')"  aria-label="Green" ><span class="cb-ring" id="green-ring"></span></button>
+    <button class="cb" id="yellow-b" onclick="cmd('Yellow')" aria-label="Yellow"><span class="cb-ring" id="yellow-ring"></span></button>
+    <button class="cb" id="blue-b"   onclick="cmd('Blue')"   aria-label="Blue"  ><span class="cb-ring" id="blue-ring"></span></button>
+  </div>
+
+  <div class="div"></div>
+
+  <!-- ── Lights + Sockets cluster ── -->
+  <div style="display:grid;grid-template-columns:1fr 43px 1fr;grid-template-rows:32px 32px;gap:5px;width:100%">
+
+    <!-- Front Light: tap = select, hold = toggle -->
+    <button class="rb" id="light-front-btn"
+      onmousedown="lightBtnDown('front',event)" onmouseup="lightBtnUp('front',event)" onmouseleave="lightBtnLeave()"
+      ontouchstart="lightBtnDown('front',event)" ontouchend="lightBtnUp('front',event)" ontouchcancel="lightBtnLeave()">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-bulb"/></svg>
+    </button>
+
+    <!-- Brightness rocker — spans both rows -->
+    <div style="grid-column:2;grid-row:1/3;position:relative;background:#252525;border:2px solid #505050;border-radius:7px;overflow:hidden">
+      <div class="pp" style="top:0"
+        onmousedown="brightPress(5,event)" onmouseup="brightStop()" onmouseleave="brightStop()"
+        ontouchstart="brightPress(5,event)" ontouchend="brightStop()">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-sun"/></svg>
+      </div>
+      <div class="pp" style="bottom:0"
+        onmousedown="brightPress(-5,event)" onmouseup="brightStop()" onmouseleave="brightStop()"
+        ontouchstart="brightPress(-5,event)" ontouchend="brightStop()">
+        <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-sun"/></svg>
+      </div>
+    </div>
+
+    <!-- Blind: tap = select -->
+    <button class="rb" id="blind-btn"
+      onclick="blindSelect()"
+      ontouchstart="event.preventDefault();blindSelect()">
+      <svg viewBox="0 0 24 24" width="14" height="14"><use href="#ico-blind"/></svg>
+    </button>
+
+    <!-- Back Light: tap = select, hold = toggle -->
+    <button class="rb" id="light-back-btn"
+      onmousedown="lightBtnDown('back',event)" onmouseup="lightBtnUp('back',event)" onmouseleave="lightBtnLeave()"
+      ontouchstart="lightBtnDown('back',event)" ontouchend="lightBtnUp('back',event)" ontouchcancel="lightBtnLeave()">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-bulb"/></svg>
+    </button>
+
+    <!-- Button 4: unassigned -->
+    <button class="rb rb-placeholder" disabled>
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-plug-uk"/></svg>
+    </button>
+
+  </div>
+
+</div><!-- .rm --></div><!-- .rm-wrap -->
+
+<script>
+const NG = liveLayout;
+const NEON = /* NEON_THEME */ {activities: {}, devices: {}, labels: {}, wideIcons: []};
+const host = cardHost;
+const config = host._config;
+const stock = config.stock || {};
+const home = config.home_controls || {};
+const LR_ENTITY = config.entity;
+const BED_ENTITY = stock.entity;
+const LR_ACTIVITY = config.activity_entity;
+const LIGHT_FRONT = home.front_light;
+const LIGHT_BACK = home.back_light;
+const BLIND_COVER = home.cover;
+
+const LR_ACTS = NG.activities.map(page => ({...page, n: page.name}));
+const BED_ACTS = (stock.activities || []).map(activity => ({
+  n: activity.name,
+  dev: activity.device,
+  vol: activity.volume_device || activity.device,
+  back: activity.back || 'Back',
+  ok: activity.select || 'Select',
+  dvr: Boolean(activity.dvr),
+  favorites: activity.favorites || [],
+}));
+const COL_ON  = { r:'#cc2222', g:'#229922', y:'#ccaa00', b:'#2244cc' };
+const COL_OFF = { r:'rgba(180,40,40,0.35)', g:'rgba(40,160,40,0.35)',
+                  y:'rgba(190,160,0,0.35)', b:'rgba(40,60,200,0.35)' };
+
+
+// ── Order persistence — HA input_text + localStorage cache ────────────────────
+// Orders are stored in HA (synced across all devices) and mirrored to
+// localStorage for instant load. Format: JSON array of name strings.
+
+// Apply an ordered array of name strings to a live array, merging in any
+// new defaults not yet in the saved order (handles future additions).
+function applyOrder(names, liveArr, defaults) {
+  const isStr = typeof (defaults[0] || '') === 'string';
+  const getId  = x => isStr ? x : x.n;
+  const valid  = names.map(n => defaults.find(d => getId(d) === n)).filter(Boolean);
+  defaults.forEach(d => { if (!valid.some(v => getId(v) === getId(d))) valid.push(d); });
+  liveArr.length = 0;
+  liveArr.push(...valid);
+}
+
+// Load from localStorage cache (synchronous, used on first paint)
+function loadSavedOrder(key, liveArr, defaults) {
+  try {
+    const names = JSON.parse(localStorage.getItem(key));
+    if (names && names.length) applyOrder(names, liveArr, defaults);
+  } catch(e) {}
+}
+
+// Save to both localStorage and HA input_text entity
+function saveOrder(key, arr) {
+  const isStr = typeof (arr[0] || '') === 'string';
+  const names  = arr.map(x => isStr ? x : x.n);
+  try { localStorage.setItem(key, JSON.stringify(names)); } catch(e) {}
+  if (stock.devices_order_helper) {
+    callHA('input_text', 'set_value', {entity_id: stock.devices_order_helper, value: JSON.stringify(names)});
+  }
+}
+
+function loadOrdersFromHA(hass) {
+  const entries = [
+    [stock.activities_order_helper, BED_ACTS, DEF_BED_ACTS],
+    [stock.devices_order_helper, ALL_BED_DEVS, DEF_BED_DEVS],
+  ];
+  for (const [helper, list, defaults] of entries) {
+    if (!helper) continue;
+    try {
+      const names = JSON.parse(hass.states[helper]?.state);
+      if (!Array.isArray(names) || !names.length) continue;
+      applyOrder(names, list, defaults);
+      localStorage.setItem(stockOrder + (list === BED_ACTS ? 'activities' : 'devices'), JSON.stringify(names));
+    } catch {
+      // The helper can be missing or empty. Retain the cached order.
+    }
+  }
+}
+
+// ── Runtime state ─────────────────────────────────────────────────────────────
+let hub    = 'lr';
+let entity = LR_ENTITY;
+let ACTS   = LR_ACTS;
+let cur = {n: 'PowerOff'};
+let syncedActivity;
+let ordersLoaded = false;
+
+// ── LCD state ─────────────────────────────────────────────────────────────────
+let lcdOpen = false;
+let lcdPage = 'activities';
+let homePage = 0;
+let pendingActivity = null;
+let confirmActivity = null;
+const HOME_PAGE_SIZE = 6;
+const CMD_LOG = [];
+const LOG_MAX = 30;
+
+// ── Lights state ──────────────────────────────────────────────────────────────
+let lightSel = null;        // 'front' | 'back' | 'blind' | null — which home ctrl rocker targets
+let _lightHoldTimer = null; // hold-to-toggle timer for light buttons
+let _bTimer = null;         // brightness hold-to-repeat timer
+let _bRepeating = false;
+
+// ── HA helpers ────────────────────────────────────────────────────────────────
+async function callHA(domain, service, data) {
+  try {
+    if (config.demo) return true;
+    if (!host.hass) throw new Error('Open HArmony Remote-NG in Home Assistant');
+    await host.hass.callService(domain, service, data);
+    return true;
+  } catch (error) {
+    const message = error.message || 'Command failed';
+    logCmd('HA', message);
+    cmdFlash(message);
+    return false;
+  }
+}
+
+function chPgBtn(command) {
+  cmd(command);
+}
+
+function volPress(command) {
+  const binding = hub === 'lr' ? ngKey(command) : {deviceId: cur.vol, command};
+  if (binding?.deviceId && binding.command) startRepeat(binding, 180);
+}
+
+function volRelease() {
+  stopRepeat();
+}
+
+function muteCmd() {
+  const binding = hub === 'lr' ? ngKey('VolumeMute') : {deviceId: cur.vol, command: 'Mute'};
+  if (binding?.deviceId && binding.command) fireCommand(binding);
+}
+
+// ── Lights & brightness ───────────────────────────────────────────────────────
+
+function lightSelect(which) {
+  lightSel = which;
+  document.getElementById('light-front-btn').classList.toggle('light-sel', lightSel === 'front');
+  document.getElementById('light-back-btn').classList.toggle('light-sel',  lightSel === 'back');
+  document.getElementById('blind-btn').classList.toggle('light-sel',       lightSel === 'blind');
+}
+
+function blindSelect() {
+  if (lightSel === 'blind') { blindStop(); }
+  else { lightSelect('blind'); }
+}
+
+function blindStop() {
+  logCmd('Blind', 'Stop');
+  cmdFlash('Stop');
+  if (home.cover_stop_scene) callHA('scene', 'turn_on', {entity_id: home.cover_stop_scene});
+  else callHA('cover', 'stop_cover', {entity_id: BLIND_COVER});
+}
+
+function lightToggle(which) {
+  const entityId = which === 'front' ? LIGHT_FRONT : LIGHT_BACK;
+  const label    = which === 'front' ? 'Front Light' : 'Back Light';
+  logCmd(label, 'Toggle');
+  cmdFlash('Toggle');
+  callHA('light', 'toggle', {entity_id: entityId});
+}
+
+// Tap = select; hold = toggle
+function lightBtnDown(which, e) {
+  if (e.type === 'touchstart') e.preventDefault(); // suppress synthetic mousedown
+  if (_lightHoldTimer !== null) return;
+  _lightHoldTimer = setTimeout(() => {
+    _lightHoldTimer = null;
+    lightToggle(which);
+  }, 500);
+}
+
+function lightBtnUp(which, e) {
+  // Suppress synthetic mouseup that follows touch events
+  if (e.type === 'mouseup' && e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return;
+  if (_lightHoldTimer !== null) {
+    // Released before hold fired — it's a tap → select
+    clearTimeout(_lightHoldTimer);
+    _lightHoldTimer = null;
+    lightSelect(which);
+  }
+  // If null: hold already fired — nothing more to do
+}
+
+function lightBtnLeave() {
+  // Cancel hold timer on mouse-leave or touchcancel (no action)
+  if (_lightHoldTimer !== null) {
+    clearTimeout(_lightHoldTimer);
+    _lightHoldTimer = null;
+  }
+}
+
+// Internal: fire one brightness step to HA (no log — caller logs once)
+function _brightnessStep(delta) {
+  const entityId = lightSel === 'front' ? LIGHT_FRONT : LIGHT_BACK;
+  callHA('light', 'turn_on', {entity_id: entityId, brightness_step_pct: delta});
+}
+
+function brightPress(delta, e) {
+  if (e && e.type === 'touchstart') e.preventDefault();
+  if (!lightSel) return;
+  if (lightSel === 'blind') {
+    // Blind mode: single open/close call (motor runs until stop or fully open/closed)
+    const svc = delta > 0 ? 'open_cover' : 'close_cover';
+    const lbl = delta > 0 ? 'Open' : 'Close';
+    logCmd('Blind', lbl);
+    cmdFlash(lbl);
+    callHA('cover', svc, {entity_id: BLIND_COVER});
+    return;
+  }
+  const label = lightSel === 'front' ? 'Front Light' : 'Back Light';
+  logCmd(label, delta > 0 ? 'Bright+' : 'Bright-');
+  cmdFlash(delta > 0 ? 'Bright+' : 'Bright-');
+  _brightnessStep(delta);
+  clearTimeout(_bTimer);
+  clearInterval(_bTimer);
+  _bRepeating = false;
+  _bTimer = setTimeout(() => {
+    _bRepeating = true;
+    _bTimer = setInterval(() => {
+      if (!_bRepeating) { clearInterval(_bTimer); return; }
+      _brightnessStep(delta);
+    }, 300);
+  }, 350);
+}
+
+function brightStop() {
+  _bRepeating = false;
+  clearTimeout(_bTimer);
+  clearInterval(_bTimer);
+  _bTimer = null;
+}
+
+function sendCommand(binding, target = entity) {
+  const {deviceId, command} = binding;
+  return callHA('remote', 'send_command', {entity_id: target, device: deviceId, command});
+}
+
+function fireCommand(binding) {
+  const device = NG.devices.find(device => device.id === String(binding.deviceId));
+  logCmd(device?.name || binding.deviceId, binding.command);
+  cmdFlash(binding.command);
+  return sendCommand(binding);
+}
+
+function ngKey(key) {
+  const binding = cur.keys?.[key];
+  if (binding?.deviceId && binding.command) return binding;
+  if (!/^Number(?:[0-9]|Plus|Enter)$/.test(key) || !cur.numpadDevice || cur.numpadDisabled) return;
+  const device = NG.devices.find(device => device.id === String(cur.numpadDevice));
+  const aliases = {NumberPlus: ['-', '.', 'Dash'], NumberEnter: ['Enter', 'Ent', '#']};
+  const names = [key, ...(aliases[key] || [key.slice(-1)])].map(name => name.toLowerCase());
+  return device?.commands.find(binding => names.includes(binding.command?.toLowerCase()));
+}
+
+function commandBinding(command) {
+  if (hub === 'bed') {
+    const mapped = command === 'Back' ? cur.back : command === 'Select' ? cur.ok : command;
+    return cur.dev && mapped && {deviceId: cur.dev, command: mapped};
+  }
+  const keys = {Back: 'Exit', SkipBack: 'Rewind', SkipForward: 'FastForward', DVR: 'RecordedTV'};
+  const key = /^[0-9]$/.test(command) ? 'Number' + command : command;
+  const mainDevice = cur.keys?.Select?.deviceId;
+  const device = NG.devices.find(device => device.id === String(mainDevice));
+  return ngKey(key) || device?.commands.find(binding => binding.command === command) || ngKey(keys[key]);
+}
+
+let repeatTimer;
+let repeatGeneration = 0;
+let repeatInFlight = false;
+
+function startRepeat(binding, interval) {
+  if (repeatInFlight) return;
+  stopRepeat();
+  const generation = repeatGeneration;
+  const target = entity;
+  logCmd(binding.deviceId, binding.command);
+  cmdFlash(binding.command);
+  async function tick(delay) {
+    if (generation !== repeatGeneration) return;
+    repeatInFlight = true;
+    const sent = await sendCommand(binding, target);
+    repeatInFlight = false;
+    if (sent && generation === repeatGeneration) {
+      repeatTimer = setTimeout(() => tick(interval), delay);
+    }
+  }
+  tick(380);
+}
+
+function stopRepeat() {
+  repeatGeneration++;
+  clearTimeout(repeatTimer);
+  lightBtnLeave();
+  brightStop();
+}
+
+function cmd(command) {
+  if (command === 'PowerOff') {
+    stopRepeat();
+    if (config.demo) {
+      cur = {n: 'PowerOff'};
+      lcdGoPage('activities');
+      renderActivity();
+      return;
+    }
+    cmdFlash('Power Off');
+    return callHA('remote', 'turn_off', {entity_id: entity});
+  }
+  const binding = commandBinding(command);
+  if (binding) return fireCommand(binding);
+  cmdFlash('No mapping for ' + command);
+}
+
+// ── D-pad click ───────────────────────────────────────────────────────────────
+function dpadStart(e) {
+  const svg    = e.currentTarget.ownerSVGElement;
+  const rect   = svg.getBoundingClientRect();
+  const vb     = svg.viewBox.baseVal;
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  const sx = (clientX - rect.left) / rect.width  * vb.width  + vb.x;
+  const sy = (clientY - rect.top)  / rect.height * vb.height + vb.y;
+  const dx = sx - 512, dy = sy - 384;
+  // OK area: hole in clip path means hit circle won't fire here, but keep as safety
+  if (Math.sqrt(dx * dx + dy * dy) < 142) { cmd('Select'); return; }
+  const direction = Math.abs(dx) > Math.abs(dy)
+    ? (dx > 0 ? 'DirectionRight' : 'DirectionLeft')
+    : (dy > 0 ? 'DirectionDown'  : 'DirectionUp');
+  // Direction opts: 1 initial press, faster repeat, no overshoot
+  const binding = commandBinding(direction);
+  if (binding) startRepeat(binding, 120);
+}
+
+// ── Activity switcher ─────────────────────────────────────────────────────────
+function renderActivity() {
+  const title = document.getElementById('lcd-act-name');
+  clearTimeout(title._ft);
+  delete title.dataset.saved;
+  title.classList.remove('cmd-flash');
+  title.textContent = cur.n === 'PowerOff' ? 'Activities' : cur.n;
+  ['dvr-b','guide-b','info-b'].forEach(id => {
+    const el = document.getElementById(id);
+    const key = id === 'dvr-b' ? 'DVR' : el.textContent;
+    const on = hub === 'lr' ? Boolean(commandBinding(key)) : cur.dvr;
+    el.style.backgroundColor = on ? '#252525' : '#1e1e1e';
+    el.style.color = on ? '#aaa' : '#444';
+    el.style.pointerEvents = on ? 'auto' : 'none';
+  });
+  [['red','Red'], ['green','Green'], ['yellow','Yellow'], ['blue','Blue']].forEach(([id, key]) => {
+    const on = hub === 'lr' ? Boolean(commandBinding(key)) : cur.dvr;
+    document.getElementById(id + '-ring').style.borderColor = (on ? COL_ON : COL_OFF)[id[0]];
+    document.getElementById(id + '-b').style.pointerEvents = on ? 'auto' : 'none';
+  });
+  if (lcdOpen) lcdGoPage(lcdPage);
+  else renderLCDNav();
+}
+
+async function setAct(activity) {
+  if (activity.n === cur.n) {
+    lcdGoPage(activityPages()[1] || 'activities');
+    return;
+  }
+  if (hub === 'lr' && NG.confirmActivity &&
+      (confirmActivity?.name !== activity.n || Date.now() > confirmActivity.until)) {
+    confirmActivity = {name: activity.n, until: Date.now() + 4000};
+    buildActPage();
+    cmdFlash('Tap again to confirm');
+    return;
+  }
+  confirmActivity = null;
+  stopRepeat();
+  if (config.demo) {
+    cur = activity;
+    lcdGoPage(activityPages()[1] || 'activities');
+    renderActivity();
+    return;
+  }
+  const target = {entity, name: activity.n, until: Date.now() + 60000};
+  pendingActivity = target;
+  cmdFlash(activity.n);
+  if (!await callHA('remote', 'turn_on', {entity_id: entity, activity: activity.n}) && pendingActivity === target) {
+    pendingActivity = null;
+  }
+}
+
+function setHub(h) {
+  if (h === 'bed' && !BED_ENTITY) return;
+  stopRepeat();
+  hub = h;
+  entity = h === 'lr' ? LR_ENTITY : BED_ENTITY;
+  ACTS = h === 'lr' ? LR_ACTS : BED_ACTS;
+  pendingActivity = null;
+  confirmActivity = null;
+  homePage = 0;
+  syncedActivity = undefined;
+  if (host?.hass) syncHass(host.hass);
+}
+
+function syncHass(hass) {
+  if (config.demo) return;
+  if (!ordersLoaded) {
+    loadOrdersFromHA(hass);
+    ordersLoaded = true;
+  }
+  const remote = hass.states[entity];
+  const select = hub === 'lr' ? hass.states[LR_ACTIVITY]?.state : undefined;
+  const name = remote?.attributes.current_activity || select;
+  const status = !remote || remote.state === 'unavailable' ? 'Unavailable' : name || 'PowerOff';
+  if (status === syncedActivity) return;
+  syncedActivity = status;
+  stopRepeat();
+  cur = ACTS.find(activity => activity.n === status) || {n: status};
+  const matching = pendingActivity?.entity === entity && Date.now() <= pendingActivity.until &&
+    pendingActivity.name === status;
+  if (matching) pendingActivity = null;
+  if (lcdOpen && (matching || activityPages().includes(lcdPage) && lcdPage !== 'activities')) {
+    lcdPage = activityPages()[1] || 'activities';
+  }
+  renderActivity();
+}
+
+// The 950's top-level order is home, then the activity's enabled pages.
+// channelsFirst reverses the screen-button and favourites positions around the number pad.
+function activityPages() {
+  const pages = ['activities'];
+  if (!ACTS.includes(cur)) return pages;
+  if (!cur.channelsFirst) pages.push('macros');
+  if (cur.channelsFirst && hasFavorites()) pages.push('channels');
+  if (hub === 'lr' && NG.numpadEnabled && !cur.numpadDisabled) pages.push('numpad');
+  if (cur.channelsFirst) pages.push('macros');
+  else if (hasFavorites()) pages.push('channels');
+  return pages;
+}
+
+const pageLabels = {
+  activities: 'Activities', macros: 'Screen buttons', numpad: 'Number pad', channels: 'Favourites',
+};
+
+function renderLCDNav() {
+  const dots = document.getElementById('lcd-dots');
+  const pages = activityPages();
+  dots.replaceChildren();
+  dots.hidden = !pages.includes(lcdPage);
+  for (const page of pages) {
+    const dot = document.createElement('button');
+    dot.className = 'lcd-dot';
+    dot.title = pageLabels[page];
+    dot.setAttribute('aria-label', pageLabels[page]);
+    if (page === lcdPage) dot.setAttribute('aria-current', 'true');
+    dot.onclick = () => lcdOpenToPage(page);
+    dots.appendChild(dot);
+  }
+}
+
+function lcdToggle() {
+  if (lcdOpen) setLCDOpen(false);
+  else lcdOpenToPage(lcdPage);
+}
+
+function setLCDOpen(open) {
+  lcdOpen = open;
+  const body = document.getElementById('lcd-body');
+  body.classList.toggle('open', open);
+  body.inert = !open;
+  const toggle = document.getElementById('lcd-toggle-btn');
+  toggle.textContent = open ? '▴' : '▾';
+  toggle.setAttribute('aria-expanded', String(open));
+  toggle.setAttribute('aria-label', open ? 'Collapse touchscreen' : 'Expand touchscreen');
+}
+
+function lcdGoPage(page) {
+  const auxiliary = ['dev', 'devices', 'devcmds'];
+  if (!auxiliary.includes(page) && !activityPages().includes(page)) page = 'activities';
+  lcdPage = page;
+  for (const section of document.querySelectorAll('.lcd-page')) {
+    section.hidden = section.id !== 'lp-' + page;
+  }
+  renderLCDNav();
+  if (page === 'activities') buildActPage();
+  if (page === 'channels') buildChannels();
+  if (page === 'macros') buildMacros();
+  if (page === 'numpad') buildNumpad();
+  if (page === 'dev') { updateHubBtns(); renderLog(); }
+  if (page === 'devices') buildDevList();
+  if (page === 'devcmds') renderDevCmds();
+}
+
+function lcdOpenToPage(page) {
+  setLCDOpen(true);
+  lcdGoPage(page);
+}
+
+function openSettings() {
+  if (lcdOpen && lcdPage === 'dev') lcdGoPage('activities');
+  else lcdOpenToPage('dev');
+}
+
+let swipeStart;
+let suppressTapUntil = 0;
+const lcdPages = document.getElementById('lcd-pages');
+lcdPages.addEventListener('pointerdown', event => {
+  if (event.isPrimary && event.button === 0) swipeStart = {x: event.clientX, y: event.clientY};
+});
+lcdPages.addEventListener('pointercancel', () => { swipeStart = undefined; });
+lcdPages.addEventListener('pointerup', event => {
+  if (!swipeStart) return;
+  const dx = event.clientX - swipeStart.x;
+  const dy = event.clientY - swipeStart.y;
+  swipeStart = undefined;
+  if (Math.abs(dx) < 32 || Math.abs(dx) <= Math.abs(dy)) return;
+  const pages = activityPages();
+  const current = pages.indexOf(lcdPage);
+  const target = current >= 0 && pages[current + (dx < 0 ? 1 : -1)];
+  if (target) {
+    suppressTapUntil = Date.now() + 350;
+    lcdGoPage(target);
+  }
+});
+lcdPages.addEventListener('click', event => {
+  if (Date.now() < suppressTapUntil) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+}, true);
+
+function themeIcon(type, item) {
+  const original = NEON[type][String(item.id)];
+  if (hub === 'lr' && (config.demo || config.example_artwork) && original === (item.n || item.name)) {
+    return new URL('examples/neon/' + type + '/' + item.id + '.png', assetRoot).href;
+  }
+  return NG.icons[item.icon];
+}
+
+function updateHomePager() {
+  const total = Math.max(1, Math.ceil(ACTS.length / HOME_PAGE_SIZE));
+  document.getElementById('home-pager').hidden = total < 2;
+  document.getElementById('home-count').textContent = (homePage + 1) + '/' + total;
+  document.getElementById('home-prev').disabled = homePage === 0;
+  document.getElementById('home-next').disabled = homePage >= total - 1;
+}
+
+function stepHome(step) {
+  const list = document.getElementById('act-lcd-list');
+  homePage = Math.max(0, Math.min(homePage + step, Math.ceil(ACTS.length / HOME_PAGE_SIZE) - 1));
+  list.scrollTop = homePage * list.clientHeight;
+  updateHomePager();
+}
+
+const activityList = document.getElementById('act-lcd-list');
+activityList.addEventListener('scroll', () => {
+  if (activityList.clientHeight) {
+    homePage = Math.round(activityList.scrollTop / activityList.clientHeight);
+    updateHomePager();
+  }
+});
+
+function buildActPage() {
+  activityList.replaceChildren();
+  for (let start = 0; start < ACTS.length; start += HOME_PAGE_SIZE) {
+    const panel = document.createElement('div');
+    panel.className = 'home-panel';
+    for (const activity of ACTS.slice(start, start + HOME_PAGE_SIZE)) {
+      const btn = document.createElement('button');
+      btn.className = 'home-tile';
+      btn.title = activity.n;
+      btn.setAttribute('aria-label', activity.n);
+      if (cur === activity) btn.setAttribute('aria-current', 'true');
+      if (confirmActivity?.name === activity.n && Date.now() < confirmActivity.until) btn.classList.add('confirming');
+      const src = themeIcon('activities', activity);
+      if (src) {
+        const icon = document.createElement('img');
+        icon.src = src;
+        icon.alt = '';
+        const exampleIcon = (config.demo || config.example_artwork) && NEON.activities[activity.id] === activity.n;
+        icon.classList.toggle('wide', exampleIcon && NEON.wideIcons.includes(activity.id));
+        btn.appendChild(icon);
+      }
+      const label = document.createElement('span');
+      const exampleLabel = hub === 'lr' && (config.demo || config.example_artwork) && NEON.activities[activity.id] === activity.n;
+      label.textContent = exampleLabel ? NEON.labels[activity.id] || activity.n : activity.n;
+      btn.appendChild(label);
+      btn.onclick = () => setAct(activity);
+      panel.appendChild(btn);
+    }
+    activityList.appendChild(panel);
+  }
+  activityList.scrollTop = homePage * activityList.clientHeight;
+  updateHomePager();
+}
+
+function buildNumpad() {
+  const grid = document.getElementById('numpad-grid');
+  grid.replaceChildren();
+  for (const label of ['1','2','3','4','5','6','7','8','9','−','0','Enter']) {
+    const key = label === '−' ? 'NumberPlus' : label === 'Enter' ? 'NumberEnter' : 'Number' + label;
+    const button = document.createElement('button');
+    button.className = 'ch-btn';
+    button.textContent = label;
+    button.onclick = () => cmd(key);
+    grid.appendChild(button);
+  }
+}
+
+// ── LCD favourites, screen buttons and device inventory ──────────────────────
+const ALL_BED_DEVS = [...(stock.devices || [])];
+const DEF_BED_ACTS = [...BED_ACTS];
+const DEF_BED_DEVS = [...ALL_BED_DEVS];
+
+function hasFavorites() {
+  return Boolean(cur.favorites?.length);
+}
+
+function emptyLCD(grid, label) {
+  const empty = document.createElement('div');
+  empty.className = 'lcd-empty';
+  empty.style.gridColumn = '1/-1';
+  empty.textContent = label;
+  grid.appendChild(empty);
+}
+
+function ngButton(binding, iconOnly = false) {
+  const label = binding.label || binding.command || 'Action';
+  const button = document.createElement('button');
+  button.className = 'ch-btn';
+  button.title = label;
+  button.setAttribute('aria-label', label);
+  const src = NG.icons[binding.icon];
+  if (src) {
+    const icon = document.createElement('img');
+    icon.src = src;
+    icon.alt = '';
+    button.appendChild(icon);
+  }
+  if (!src || !(binding.iconOnly ?? iconOnly)) button.append(label);
+  let confirmUntil = 0;
+  button.onclick = () => {
+    if (binding.confirm && Date.now() > confirmUntil) {
+      confirmUntil = Date.now() + 4000;
+      cmdFlash('Press again: ' + label);
+      return;
+    }
+    confirmUntil = 0;
+    if (binding.deviceId && binding.command) {
+      logCmd(label, binding.command);
+      cmdFlash(label);
+      sendCommand(binding);
+    } else {
+      cmdFlash('Action unavailable');
+    }
+  };
+  return button;
+}
+
+function buildChannels() {
+  const grid = document.getElementById('ch-grid');
+  grid.replaceChildren();
+  if (!hasFavorites()) return emptyLCD(grid, 'No favourites for this activity');
+  if (hub === 'lr') {
+    for (const binding of cur.favorites) grid.appendChild(ngButton(binding, cur.favoritesIconOnly));
+    return;
+  }
+  for (const {label, digits} of cur.favorites) {
+    const button = document.createElement('button');
+    button.className = 'ch-btn';
+    button.textContent = label;
+    button.onclick = () => callHA('remote', 'send_command', {
+      entity_id: BED_ENTITY, device: cur.dev, command: [...digits], delay_secs: 0.18,
+    });
+    grid.appendChild(button);
+  }
+}
+
+function buildMacros() {
+  const grid = document.getElementById('macro-grid');
+  grid.replaceChildren();
+  const rows = /^grid-([3-5])$/.exec(cur.layout || '');
+  grid.style.gridTemplateColumns = rows ? 'repeat(2, minmax(0, 1fr))' : 'repeat(6, minmax(0, 1fr))';
+  grid.style.gridAutoRows = rows ? 'calc((100cqh - 12px) / ' + rows[1] + ')' : '';
+  if (!cur.buttons?.length) return emptyLCD(grid, 'No screen buttons for this activity');
+  for (const binding of cur.buttons) {
+    const button = ngButton(binding);
+    if (!rows) button.style.gridColumn = 'span ' + ({half: 3, third: 2, 50: 3, 33: 2}[binding.width] || 6);
+    grid.appendChild(button);
+  }
+}
+
+let _devTab = 'mapped';
+let _devId  = null;
+
+function buildDevList() {
+  const devs = hub === 'lr' ? NG.devices : ALL_BED_DEVS;
+  const doneFn = () => {
+    saveOrder(stockOrder + 'devices', ALL_BED_DEVS);
+    buildDevList();
+  };
+  const list = document.getElementById('dev-list');
+  list.innerHTML = '';
+  for (const device of devs) {
+    const name = device.name || device;
+    const button = document.createElement('button');
+    button.className = 'dev-list-item';
+    const src = themeIcon('devices', device);
+    if (src) {
+      const icon = document.createElement('img');
+      icon.src = src;
+      icon.alt = '';
+      button.appendChild(icon);
+    }
+    const label = document.createElement('span');
+    label.textContent = name;
+    const arrow = document.createElement('b');
+    arrow.textContent = '›';
+    arrow.setAttribute('aria-hidden', 'true');
+    button.append(label, arrow);
+    button.onclick = () => showDevCmds(name, device.id);
+    if (hub === 'bed') {
+      button.setAttribute('data-xdnd', '1');
+      button._xItem = device;
+      attachListDrag(button, device, devs, doneFn);
+    }
+    list.appendChild(button);
+  }
+}
+
+function showDevCmds(devName, devId) {
+  _devId    = devId;
+  _devTab   = 'all';
+  document.getElementById('dev-target-label').textContent = devName;
+  document.getElementById('tab-mapped').classList.remove('on');
+  document.getElementById('tab-all').classList.add('on');
+  lcdGoPage('devcmds');
+}
+
+function showDevTab(tab) {
+  _devTab = tab;
+  document.getElementById('tab-mapped').classList.toggle('on', tab === 'mapped');
+  document.getElementById('tab-all').classList.toggle('on', tab === 'all');
+  renderDevCmds();
+}
+
+function renderDevCmds() {
+  const grid = document.getElementById('dev-cmds');
+  grid.replaceChildren();
+  const device = NG.devices.find(device => device.id === _devId);
+  const commands = _devTab === 'mapped'
+    ? [...Object.values(cur.keys || {}), ...(cur.buttons || []), ...(cur.favorites || [])]
+        .filter(binding => String(binding.deviceId) === _devId)
+        .filter((binding, index, all) => index === all.findIndex(other => other.command === binding.command))
+    : device?.commands;
+  if (!commands?.length) return emptyLCD(grid, 'No commands available');
+  for (const binding of commands) {
+    const button = ngButton(binding);
+    grid.appendChild(button);
+  }
+}
+
+function actBtn() {
+  if (lcdOpen && lcdPage === 'activities') setLCDOpen(false);
+  else {
+    homePage = Math.max(0, Math.floor(ACTS.indexOf(cur) / HOME_PAGE_SIZE));
+    lcdOpenToPage('activities');
+  }
+}
+
+function devBtn() {
+  if (lcdOpen && ['devices', 'devcmds'].includes(lcdPage)) setLCDOpen(false);
+  else lcdOpenToPage('devices');
+}
+
+// ── Page 3: Hub buttons ───────────────────────────────────────────────────────
+function updateHubBtns() {
+  document.getElementById('hub-lr-btn').classList.toggle('on',  hub === 'lr');
+  document.getElementById('hub-bed-btn').classList.toggle('on', hub === 'bed');
+}
+
+// ── Command log ───────────────────────────────────────────────────────────────
+function logCmd(device, command) {
+  const t = new Date().toTimeString().slice(0, 8);
+  CMD_LOG.unshift({ t, device, command });
+  if (CMD_LOG.length > LOG_MAX) CMD_LOG.pop();
+  if (lcdOpen && lcdPage === 'dev') renderLog();
+}
+
+function cmdFlash(label) {
+  const el = document.getElementById('lcd-act-name');
+  el.dataset.saved = el.dataset.saved || el.textContent;
+  el.textContent = '→ ' + label;
+  el.classList.add('cmd-flash');
+  clearTimeout(el._ft);
+  el._ft = setTimeout(() => {
+    el.textContent = el.dataset.saved;
+    delete el.dataset.saved;
+    el.classList.remove('cmd-flash');
+  }, 1200);
+}
+
+function renderLog() {
+  const el = document.getElementById('cmd-log');
+  el.replaceChildren();
+  if (!CMD_LOG.length) el.textContent = '— no commands —';
+  for (const entry of CMD_LOG) {
+    const row = document.createElement('div');
+    row.className = 'log-entry';
+    for (const [className, text] of [
+      ['log-time', entry.t + ' '],
+      ['log-dev', entry.device.split(' ')[0] + ' '],
+      ['log-cmd', entry.command],
+    ]) {
+      const span = document.createElement('span');
+      span.className = className;
+      span.textContent = text;
+      row.appendChild(span);
+    }
+    el.appendChild(row);
+  }
+}
+
+// ── Stock hub device-list reordering ─────────────────────────────────────────
+let _ldrag = null;
+let _lScrollRAF = null;
+let _lScrollDir = 0;
+const L_SCROLL_ZONE  = 32; // px from container edge that triggers auto-scroll
+const L_SCROLL_SPEED = 2;  // px per tick
+const L_SCROLL_EVERY = 2;  // only scroll every Nth animation frame
+let   _lScrollTick  = 0;
+
+function _lScrollStep() {
+  if (!_ldrag || _lScrollDir === 0) { _lScrollRAF = null; return; }
+  if (++_lScrollTick % L_SCROLL_EVERY === 0) {
+    _ldrag.container.scrollTop += _lScrollDir * L_SCROLL_SPEED;
+    listDragMove(_ldrag.lastCx, _ldrag.lastCy);
+  }
+  _lScrollRAF = requestAnimationFrame(_lScrollStep);
+}
+function _lScrollStart() {
+  if (!_lScrollRAF) _lScrollRAF = requestAnimationFrame(_lScrollStep);
+}
+function _lScrollStop() {
+  if (_lScrollRAF) { cancelAnimationFrame(_lScrollRAF); _lScrollRAF = null; }
+  _lScrollDir = 0;
+}
+
+function attachListDrag(el, item, arr, doneFn) {
+  el.addEventListener('touchstart', e => {
+    e.stopPropagation();
+    const t0 = e.touches[0];
+    const sx = t0.clientX, sy = t0.clientY;
+    let active = false, moved = false;
+
+    const timer = setTimeout(() => {
+      active = true;
+      listDragBegin(el, item, arr, doneFn, sx, sy);
+    }, 220);
+
+    const onMove = ev => {
+      const t = ev.touches[0];
+      if (!active) {
+        if (Math.hypot(t.clientX - sx, t.clientY - sy) > 8) { clearTimeout(timer); cleanup(); }
+      } else {
+        if (!moved && Math.hypot(t.clientX - sx, t.clientY - sy) > 8) moved = true;
+        if (ev.cancelable) ev.preventDefault();
+        listDragMove(t.clientX, t.clientY);
+      }
+    };
+    const onEnd = () => {
+      clearTimeout(timer);
+      if (active) {
+        listDragDrop();
+        if (moved) el.addEventListener('click', e => e.stopImmediatePropagation(), { once: true, capture: true });
+      }
+      cleanup();
+    };
+    const cleanup = () => {
+      document.removeEventListener('touchmove',   onMove);
+      document.removeEventListener('touchend',    onEnd);
+      document.removeEventListener('touchcancel', onEnd);
+    };
+    document.addEventListener('touchmove',   onMove, { passive: false });
+    document.addEventListener('touchend',    onEnd,  { once: true });
+    document.addEventListener('touchcancel', onEnd,  { once: true });
+  }, { passive: true });
+
+  el.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    const sx = e.clientX, sy = e.clientY;
+    let active = false, moved = false;
+
+    const timer = setTimeout(() => {
+      active = true;
+      listDragBegin(el, item, arr, doneFn, sx, sy);
+    }, 220);
+
+    const onMove = ev => {
+      if (!active) {
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) { clearTimeout(timer); cleanup(); }
+      } else {
+        if (!moved && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) moved = true;
+        listDragMove(ev.clientX, ev.clientY);
+      }
+    };
+    const onUp = () => {
+      clearTimeout(timer);
+      if (active) {
+        listDragDrop();
+        if (moved) el.addEventListener('click', e => e.stopImmediatePropagation(), { once: true, capture: true });
+      }
+      cleanup();
+    };
+    const cleanup = () => {
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup',   onUp);
+    };
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup',   onUp, { once: true });
+  });
+}
+
+function listDragBegin(srcEl, item, arr, doneFn, sx, sy) {
+  swipeStart = undefined;
+  const r = srcEl.getBoundingClientRect();
+  const ghost = srcEl.cloneNode(true);
+  ghost.style.cssText = `
+    position:fixed; left:${r.left}px; top:${r.top}px;
+    width:${r.width}px; height:${r.height}px;
+    pointer-events:none; opacity:0.85; z-index:9999;
+    transform:scale(1.1) rotate(-2deg);
+    border:1px solid #1df08a !important;
+    box-shadow:0 2px 10px #1df08a44; transition:none;
+  `;
+  document.querySelector('.rm-wrap').appendChild(ghost);
+  srcEl.classList.add('dnd-src');
+  _ldrag = { srcEl, item, arr, doneFn, ghost, overEl: null,
+             container: srcEl.closest('.lcd-page'), lastCx: sx, lastCy: sy };
+  listDragMove(sx, sy);
+}
+
+function listDragMove(cx, cy) {
+  if (!_ldrag) return;
+  const { srcEl, ghost, container } = _ldrag;
+  _ldrag.lastCx = cx;
+  _ldrag.lastCy = cy;
+
+  ghost.style.left = (cx - ghost.offsetWidth  / 2) + 'px';
+  ghost.style.top  = (cy - ghost.offsetHeight / 2) + 'px';
+
+  ghost.style.visibility = 'hidden';
+  const under = document.elementFromPoint(cx, cy);
+  ghost.style.visibility = '';
+
+  const overEl = under?.closest?.('[data-xdnd]');
+  document.querySelectorAll('.dnd-over').forEach(e => e.classList.remove('dnd-over'));
+  if (overEl && overEl !== srcEl) overEl.classList.add('dnd-over');
+  _ldrag.overEl = (overEl && overEl !== srcEl) ? overEl : null;
+
+  // Auto-scroll when pointer is near the top or bottom edge of the container
+  const cr = container.getBoundingClientRect();
+  if (cy < cr.top + L_SCROLL_ZONE) {
+    _lScrollDir = -1; _lScrollStart();
+  } else if (cy > cr.bottom - L_SCROLL_ZONE) {
+    _lScrollDir =  1; _lScrollStart();
+  } else {
+    _lScrollDir = 0; // RAF loop self-stops when dir is 0
+  }
+}
+
+function listDragDrop() {
+  if (!_ldrag) return;
+  _lScrollStop();
+  const { srcEl, item, arr, doneFn, ghost, overEl } = _ldrag;
+  _ldrag = null;
+  ghost.remove();
+  srcEl.classList.remove('dnd-src');
+  document.querySelectorAll('.dnd-over').forEach(e => e.classList.remove('dnd-over'));
+
+  if (overEl?._xItem && overEl._xItem !== item && arr.includes(overEl._xItem)) {
+    const fi = arr.indexOf(item);
+    const ti = arr.indexOf(overEl._xItem);
+    if (fi !== -1 && ti !== -1) {
+      arr.splice(fi, 1);
+      arr.splice(ti, 0, item);
+      doneFn();
+    }
+  }
+}
+
+
+document.getElementById('lcd-act-name').addEventListener('click', lcdToggle);
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+document.getElementById('ok-btn').addEventListener('click', () => cmd('Select'));
+
+// Instant load from localStorage cache
+const stockOrder = 'harmony-remote-ng:' + BED_ENTITY + ':';
+loadSavedOrder(stockOrder + 'activities', BED_ACTS, DEF_BED_ACTS);
+loadSavedOrder(stockOrder + 'devices', ALL_BED_DEVS, DEF_BED_DEVS);
+
+document.addEventListener('mouseup', stopRepeat);
+document.addEventListener('touchend', stopRepeat);
+document.addEventListener('touchcancel', stopRepeat);
+if (config.demo) cur = LR_ACTS.find(activity => activity.n === config.demo_activity) || LR_ACTS[0] || cur;
+for (const [id, target] of [
+  ['light-front-btn', LIGHT_FRONT], ['light-back-btn', LIGHT_BACK], ['blind-btn', BLIND_COVER],
+]) {
+  const button = document.getElementById(id);
+  if (!target) {
+    button.disabled = true;
+    button.classList.add('rb-placeholder');
+  }
+}
+renderActivity();
+host._updateRemote = syncHass;
+host._stopRemote = stopRepeat;
+</script>
+</body>
+</html>

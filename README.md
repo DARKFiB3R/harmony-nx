@@ -1,0 +1,42 @@
+# HArmony Remote-NG
+
+A Home Assistant dashboard card for a Harmony Hub running Harmony NG. It pairs the original Remote WIP button layout with an expanding Neon LCD. The touchscreen follows the selected handset slot’s activity order, screen buttons, number pad, favourites and device pages. Commands use Home Assistant’s signed-in session and the installed [Harmony NG integration](https://github.com/alexdelprete/ha-harmony-ng).
+
+## Preview the Neon example
+
+Use Python 3.10 or later. From the repository root, run:
+
+```sh
+python build-harmony-card.py
+python -m http.server 8000
+```
+
+Open [the demo](http://localhost:8000/examples/preview.html) and expand the LCD. It uses the original 950 layout in [examples/neon-layout.json](examples/neon-layout.json), with artwork in [examples/neon/](examples/neon/). Demo mode never calls Home Assistant services.
+
+## Install in Home Assistant
+
+1. Install the [Harmony NG integration](https://github.com/alexdelprete/ha-harmony-ng) and add your hub.
+2. Build the card with `python build-harmony-card.py`. Copy the generated module and the `neon/` and `examples/` directories into `/config/www/harmony-remote-ng/`. The assets and layout are resolved relative to the module, so an existing installation can keep its folder name.
+3. On a machine with access to the Home Assistant configuration directory and the hub, run the export below. Use the slot assigned to your touchscreen remote and add `--hub YOUR_HUB_ADDRESS` if Home Assistant has multiple Harmony NG entries.
+
+   ```sh
+   python export-ng-layout.py --config-dir /config --slot 1 \
+     --output /config/www/harmony-remote-ng/ng-layout.json
+   ```
+
+4. Register `/local/harmony-remote-ng/harmony-remote-ng-card.js` as a JavaScript module under **Settings → Dashboards → Resources**. Add the card to a panel view and substitute your Harmony NG remote entity:
+
+   ```yaml
+   type: custom:harmony-remote-ng-card
+   entity: remote.harmony_ng
+   ```
+
+   Use [dashboard.json](dashboard.json) as a full dashboard example. The [original Lovelace configuration](examples/lovelace.yaml) shows optional settings for an activity-select entity, lights, a blind, and a second hub running stock Logitech firmware. Set `example_artwork: true` to reuse the original icons for matching activity and device IDs and names.
+
+After changing the touchscreen mapping on the hub, rerun the export and reload the dashboard. A single installation can use more than one exported layout by setting `layout` on the corresponding card to a different same-origin JSON file. When replacing the generated module, update the resource URL’s `?v=` value to refresh the browser cache.
+
+The export includes labels, command names, bindings, layout settings and display icons. The hub credentials and low-level command definitions stay in Home Assistant and on the Hub. Keep private config files and rollback archives outside this repository.
+
+## Artwork
+
+Neon wallpaper, tiles and original icons by DARKFiB3R. See [asset licences and credits](neon/LICENSES.md) for bundled artwork and third-party notices.
