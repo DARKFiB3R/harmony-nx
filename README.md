@@ -17,7 +17,7 @@ A Home Assistant dashboard card for a Harmony Hub running [Harmony-NG firmware](
 
 ## Button layout
 
-I kept the numpad visible all the time because I find it more useful that way, especially with the LCD collapsed. Back and Exit did basically the same thing in my setup, so I kept a single Back button.
+The overall design is based on the Harmony 950 remote. I added the numpad just because I could. The Back and Exit buttons did basically the same thing in my setup, so I kept a single Back button and replaced the Exit button with the Power button.
 
 ## Preview the Neon example
 
