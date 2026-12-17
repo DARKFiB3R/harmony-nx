@@ -144,7 +144,8 @@ def gloss_css():
     glass = layer_url('lcd-reflection-layer', ' '.join(
         clip.attrib[dimension] for dimension in ('x', 'y', 'width', 'height')
     ))
-    padding = 'padding-bottom: 54px;' if GLOSS_SHELL == 'v5' else ''
+    # The v5 rim sits about four CSS pixels inside the bottom edge.
+    padding = 'padding-bottom: 41px;' if GLOSS_SHELL == 'v5' else ''
     return f"""
   /* Gloss shell {GLOSS_SHELL}. Keep the original 194px content width. */
   .rm {{
