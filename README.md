@@ -4,12 +4,14 @@ A Home Assistant dashboard card for a Harmony Hub running [Harmony-NG firmware](
 
 <table align="center">
   <tr>
-    <th>Neon LCD expanded</th>
-    <th>Neon LCD collapsed</th>
+    <th>Flat body and buttons<br>Minecraft concept</th>
+    <th>Gloss v5 and Shaded buttons<br>Neon expanded</th>
+    <th>Gloss v5 and Shaded buttons<br>Neon contracted</th>
   </tr>
   <tr>
-    <td align="center" valign="top"><img src="docs/images/neon-expanded.png" width="245" alt="Full Home Assistant remote with the expanded Neon LCD showing six activity tiles"></td>
-    <td align="center" valign="top"><img src="docs/images/neon-collapsed.png" width="245" alt="Full Home Assistant remote with the Neon LCD collapsed to the active activity header"></td>
+    <td align="center" valign="top"><img src="docs/images/minecraft-flat-expanded.png" width="245" alt="Flat handset and Flat buttons with the expanded Minecraft-inspired LCD concept"></td>
+    <td align="center" valign="top"><img src="docs/images/neon-expanded.png" width="245" alt="Gloss v5 handset and Shaded buttons with the expanded Neon LCD showing six activity tiles"></td>
+    <td align="center" valign="top"><img src="docs/images/neon-collapsed.png" width="245" alt="Gloss v5 handset and Shaded buttons with the contracted Neon LCD showing the status and current activity"></td>
   </tr>
 </table>
 
