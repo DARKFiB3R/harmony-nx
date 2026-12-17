@@ -58,7 +58,13 @@ Set the card's `console_url` to your Harmony NG web console address. The LCD cog
 
 The clock uses Home Assistant's configured time zone. The optional `status.battery_entity` and `status.charging_entity` show the handset's battery percentage and charging state. Set `status.signal_entity` if you have a handset signal-strength sensor in dBm or percent. Without that sensor, the bars indicate whether the hub is available to Home Assistant.
 
+## Button style
+
+Open the remote settings from the LCD connection icon and choose **Flat** or **Shaded**. The choice is saved in that browser for this remote. Shaded is the initial style. Set `button_style: flat` in the card config to start with Flat.
+
 ## Artwork
+
+The card build reads the [navigation drawing](artwork/navigation/handset-navigation.svg) and [gloss shells](artwork/shells/). It uses gloss v5, with v3 retained as an alternate.
 
 Neon wallpaper, tiles and original icons by DARKFiB3R. See [asset licences and credits](neon/LICENSES.md) for bundled artwork and third-party notices.
 

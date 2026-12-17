@@ -47,6 +47,7 @@
     position: relative;
     --key-face: #252525;
     --key-edge: #505050;
+    --key-border-width: 2px;
     --key-gap: 5px;
     --key-height: 32px;
   }
@@ -229,7 +230,7 @@
   .rb, .cb {
     appearance: none;
     background: var(--key-face);
-    border: 2px solid var(--key-edge);
+    border: var(--key-border-width) solid var(--key-edge);
     border-radius: 7px;
     color: #aaa;
     cursor: pointer;
@@ -271,7 +272,7 @@
     grid-area: 1 / 2 / span 2;
     display: grid;
     grid-template-rows: 1fr 1fr;
-    border: 2px solid var(--key-edge);
+    border: var(--key-border-width) solid var(--key-edge);
     border-radius: 7px;
     overflow: hidden;
     background: var(--key-face);
@@ -292,19 +293,31 @@
   .pp + .pp { border-top: 1px solid var(--key-edge); }
   .pp:is(:hover, :active) { background: #303030; }
 
-  .navigation { position: relative; width: 100%; }
-  .nav-cluster { display: block; width: 100%; height: auto; }
+  .navigation {
+    position: relative;
+    width: 100%;
+    --key-face: #242424;
+  }
+  .nav-cluster {
+    display: block;
+    width: calc(100% - var(--key-border-width));
+    height: auto;
+    margin-inline: auto;
+    overflow: visible;
+    stroke-width: var(--key-border-width);
+  }
   .navigation .nav-slot {
     position: absolute;
-    width: 46%;
-    height: 15%;
+    width: calc((100% - var(--key-border-width)) * .44021739);
+    height: calc(100% / 7);
     border: 0;
     background: transparent;
   }
-  .nav-slot.top { top: 1%; font-size: 10px; letter-spacing: .5px; }
-  .nav-slot.bottom { bottom: 1%; }
-  .nav-slot.left { left: 1%; }
-  .nav-slot.right { right: 1%; }
+  /* Button faces span x=16..178 and y=32..80 in the fitted SVG viewBox. */
+  .nav-slot.top { top: 0; font-size: 9px; color: #e0e0e0; }
+  .nav-slot.bottom { bottom: 0; }
+  .nav-slot.left { left: calc(var(--key-border-width) / 2); }
+  .nav-slot.right { right: calc(var(--key-border-width) / 2); }
   .navigation .nav-slot:is(:hover, :active) { background: transparent; }
   .navigation:has(.nav-slot.top.left:is(:hover, :active, :focus-visible)) .nav-face-tl,
   .navigation:has(.nav-slot.top.right:is(:hover, :active, :focus-visible)) .nav-face-tr,
@@ -314,16 +327,16 @@
     stroke: #777;
   }
 
-  .sf, .diamond, .okc { fill: var(--key-face); stroke: var(--key-edge); }
-  .okc { fill: #1c1c1c; transition: fill .12s; cursor: pointer; }
-  .okc:is(:hover, :active) { fill: #303030; }
+  .sf, .diamond { fill: var(--key-face); stroke: var(--key-edge); }
+  .okc { cursor: pointer; }
+  .okc:is(:hover, :active) + .sf { fill: #303030; }
   .hit { fill: transparent; stroke: none; cursor: pointer; }
   .hit:is(:hover, :active) { fill: rgba(255,255,255,0.08); }
   .nav-labels { pointer-events: none; }
   .eg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--key-gap); width: 100%; }
   .guide-keys {
     gap: 0;
-    border: 2px solid var(--key-edge);
+    border: var(--key-border-width) solid var(--key-edge);
     border-radius: 999px;
     overflow: hidden;
     background: var(--key-face);
@@ -348,6 +361,45 @@
     box-shadow: 0 0 4px color-mix(in srgb, var(--ring-color, transparent) 55%, transparent);
   }
   .guide-keys > .rb:disabled { color: #666; cursor: default; }
+
+  /* Shaded finish from the button artwork, applied to the existing key geometry. */
+  .rm[data-button-style="shaded"] {
+    --shaded-face: linear-gradient(to bottom, #343434 0%, #2d2d2d 28%, #242424 62%, #1c1c1c 100%);
+    --shaded-rim: linear-gradient(to bottom, #666666 0%, #3a3a3a 45%, #151515 100%);
+    --shaded-rocker: linear-gradient(to bottom, #282828 0%, #212121 14%, #1d1d1d 28%, #222222 48%, #2a2a2a 68%, #323232 86%, #2a2a2a 100%);
+    --shaded-rocker-rim: linear-gradient(to bottom, #464646 0%, #282828 35%, #484848 75%, #5a5a5a 100%);
+    --shaded-shadow: 0 2px 4px #0009, inset 0 1px #fff2;
+  }
+  .rm[data-button-style="shaded"] :is(.rb, .cb, .guide-keys, .split-rocker) {
+    background: var(--shaded-face) padding-box, var(--shaded-rim) border-box;
+    border-color: transparent;
+    box-shadow: var(--shaded-shadow);
+  }
+  .rm[data-button-style="shaded"] .split-rocker {
+    background: var(--shaded-rocker) padding-box, var(--shaded-rocker-rim) border-box;
+  }
+  .rm[data-button-style="shaded"] :is(.guide-keys > .rb, .navigation .nav-slot) {
+    background: transparent;
+    box-shadow: none;
+  }
+  .rm[data-button-style="shaded"] .guide-keys > .rb + .rb { border-left-color: #121212; }
+  .rm[data-button-style="shaded"] .pp + .pp { border-top-color: #121212; }
+  .rm[data-button-style="shaded"] :is(.rb, .cb, .pp):not(:disabled):hover { filter: brightness(1.14); }
+  .rm[data-button-style="shaded"] :is(.rb, .cb, .pp):not(:disabled):active { filter: brightness(.88); }
+
+  .rm[data-button-style="shaded"] .nav-cluster :is(.sf,.diamond) {
+    fill: url(#nav-shaded-face);
+    stroke: url(#nav-shaded-rim);
+    filter: url(#nav-shaded-key);
+  }
+  .rm[data-button-style="shaded"] .nav-cluster .nav-rocker {
+    fill: url(#nav-shaded-rocker);
+    stroke: url(#nav-shaded-rocker-rim);
+    filter: url(#nav-shaded-rocker-light);
+  }
+  .rm[data-button-style="shaded"] .nav-cluster .diamond { fill: url(#nav-shaded-dpad); }
+  .rm[data-button-style="shaded"] .nav-cluster .okc + circle { fill: url(#nav-shaded-ok); }
+  .rm[data-button-style="shaded"] .nav-slot { color: #ececec; text-shadow: 0 1px 1px #000a; }
 
   /* ── Lights cluster ── */
   .light-sel {
@@ -443,7 +495,7 @@
             <circle cx="12" cy="11.5" r="3"/>
           </svg>
         </a>
-        <button class="lcd-icon-btn" id="lcd-link" onclick="openRemoteControls()" aria-label="Hub selector and command log">
+        <button class="lcd-icon-btn" id="lcd-link" onclick="openRemoteControls()" aria-label="Remote settings">
           <svg width="15" height="13" viewBox="0 0 15 13" fill="currentColor" aria-hidden="true">
             <rect x="0" y="9" width="2.5" height="3"/><rect x="4" y="7" width="2.5" height="5"/>
             <rect x="8" y="4" width="2.5" height="8"/><rect x="12" y="1" width="2.5" height="11"/>
@@ -493,6 +545,13 @@
               <div class="hub-toggle">
                 <button class="hub-btn on" id="hub-lr-btn" onclick="setHub('lr')">Harmony NG</button>
                 <button class="hub-btn" id="hub-bed-btn" onclick="setHub('bed')">Stock Harmony</button>
+              </div>
+            </div>
+            <div class="cfg-section">
+              <h2 class="neon-heading">Button style</h2>
+              <div class="hub-toggle" role="group" aria-label="Button style">
+                <button type="button" class="hub-btn" id="style-flat-btn" onclick="setButtonStyle('flat')" aria-pressed="true">Flat</button>
+                <button type="button" class="hub-btn" id="style-shaded-btn" onclick="setButtonStyle('shaded')" aria-pressed="false">Shaded</button>
               </div>
             </div>
             <div class="cfg-section">
@@ -553,20 +612,16 @@
   <div class="navigation">
     <!-- HANDSET_NAVIGATION -->
     <template id="navigation-hit-areas">
-    <rect class="hit" x="10" y="47" width="340" height="337" clip-path="url(#vol-clip)" onmousedown="volPress('VolumeUp')" onmouseup="volRelease('VolumeUp')" onmouseleave="volRelease('VolumeUp')" ontouchstart="event.preventDefault();volPress('VolumeUp')" ontouchend="volRelease('VolumeUp')"/>
-    <rect class="hit" x="10" y="384" width="340" height="337" clip-path="url(#vol-clip)" onmousedown="volPress('VolumeDown')" onmouseup="volRelease('VolumeDown')" onmouseleave="volRelease('VolumeDown')" ontouchstart="event.preventDefault();volPress('VolumeDown')" ontouchend="volRelease('VolumeDown')"/>
-    <rect class="hit" x="689" y="47" width="330" height="337" clip-path="url(#ch-clip)" onmousedown="chPgBtn('ChannelUp')" onmouseup="stopRepeat()" onmouseleave="stopRepeat()" ontouchstart="event.preventDefault();chPgBtn('ChannelUp')" ontouchend="stopRepeat()"/>
-    <rect class="hit" x="689" y="384" width="330" height="337" clip-path="url(#ch-clip)" onmousedown="chPgBtn('ChannelDown')" onmouseup="stopRepeat()" onmouseleave="stopRepeat()" ontouchstart="event.preventDefault();chPgBtn('ChannelDown')" ontouchend="stopRepeat()"/>
-    <circle class="hit" cx="512" cy="384" r="400" clip-path="url(#dpad-clip)" mask="url(#nav-dpad-inset)" onmousedown="dpadStart(event)" onmouseup="stopRepeat()" onmouseleave="stopRepeat()" ontouchstart="event.preventDefault();dpadStart(event)" ontouchend="stopRepeat()"/>
+    <rect class="hit" x="16" y="96" width="108" height="104" clip-path="url(#vol-clip)" onmousedown="volPress('VolumeUp')" onmouseup="volRelease('VolumeUp')" onmouseleave="volRelease('VolumeUp')" ontouchstart="event.preventDefault();volPress('VolumeUp')" ontouchend="volRelease('VolumeUp')"/>
+    <rect class="hit" x="16" y="200" width="108" height="104" clip-path="url(#vol-clip)" onmousedown="volPress('VolumeDown')" onmouseup="volRelease('VolumeDown')" onmouseleave="volRelease('VolumeDown')" ontouchstart="event.preventDefault();volPress('VolumeDown')" ontouchend="volRelease('VolumeDown')"/>
+    <rect class="hit" x="276" y="96" width="108" height="104" clip-path="url(#ch-clip)" onmousedown="chPgBtn('ChannelUp')" onmouseup="stopRepeat()" onmouseleave="stopRepeat()" ontouchstart="event.preventDefault();chPgBtn('ChannelUp')" ontouchend="stopRepeat()"/>
+    <rect class="hit" x="276" y="200" width="108" height="104" clip-path="url(#ch-clip)" onmousedown="chPgBtn('ChannelDown')" onmouseup="stopRepeat()" onmouseleave="stopRepeat()" ontouchstart="event.preventDefault();chPgBtn('ChannelDown')" ontouchend="stopRepeat()"/>
+    <circle class="hit" cx="200" cy="200" r="120" clip-path="url(#dpad-clip)" onmousedown="dpadStart(event)" onmouseup="stopRepeat()" onmouseleave="stopRepeat()" ontouchstart="event.preventDefault();dpadStart(event)" ontouchend="stopRepeat()"/>
     </template>
     <button class="rb nav-slot top left" onclick="actBtn()">ACTIVITIES</button>
     <button class="rb nav-slot top right" onclick="devBtn()">DEVICES</button>
-    <button class="rb nav-slot bottom left" onclick="muteCmd()">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-vol-off"/></svg>
-    </button>
-    <button class="rb nav-slot bottom right" id="back-b" onclick="cmd('Back')">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-back"/></svg>
-    </button>
+    <button class="rb nav-slot bottom left" onclick="muteCmd()" aria-label="Mute"></button>
+    <button class="rb nav-slot bottom right" id="back-b" onclick="cmd('Back')" aria-label="Back"></button>
   </div>
 
   <div class="eg guide-keys">
@@ -966,15 +1021,12 @@ function cmd(command) {
 // ── D-pad click ───────────────────────────────────────────────────────────────
 function dpadStart(e) {
   const svg    = e.currentTarget.ownerSVGElement;
-  const rect   = svg.getBoundingClientRect();
-  const vb     = svg.viewBox.baseVal;
-  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-  const sx = (clientX - rect.left) / rect.width  * vb.width  + vb.x;
-  const sy = (clientY - rect.top)  / rect.height * vb.height + vb.y;
-  const dx = sx - 512, dy = sy - 384;
-  // OK area: hole in clip path means hit circle won't fire here, but keep as safety
-  if (Math.sqrt(dx * dx + dy * dy) < 142) { cmd('Select'); return; }
+  const touch = e.touches ? e.touches[0] : e;
+  const point = new DOMPoint(touch.clientX, touch.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  const center = svg.querySelector('#ok-btn');
+  const dx = point.x - center.cx.baseVal.value;
+  const dy = point.y - center.cy.baseVal.value;
+  if (Math.hypot(dx, dy) < center.r.baseVal.value) { cmd('Select'); return; }
   const direction = Math.abs(dx) > Math.abs(dy)
     ? (dx > 0 ? 'DirectionRight' : 'DirectionLeft')
     : (dy > 0 ? 'DirectionDown'  : 'DirectionUp');
@@ -1143,6 +1195,28 @@ function lcdOpenToPage(page) {
   lcdGoPage(page);
 }
 
+const buttonStyleKey = 'harmony-remote-ng:button-style:gloss:' + (config.entity || 'demo');
+
+function setButtonStyle(style, save = true) {
+  const shaded = style === 'shaded';
+  const name = shaded ? 'shaded' : 'flat';
+  document.querySelector('.rm').dataset.buttonStyle = name;
+  for (const option of ['flat', 'shaded']) {
+    const button = document.getElementById('style-' + option + '-btn');
+    button.classList.toggle('on', option === name);
+    button.setAttribute('aria-pressed', String(option === name));
+  }
+  if (save) {
+    try { localStorage.setItem(buttonStyleKey, name); } catch {}
+  }
+}
+
+function loadButtonStyle() {
+  let choice = config.button_style ?? 'shaded';
+  try { choice = localStorage.getItem(buttonStyleKey) || choice; } catch {}
+  setButtonStyle(choice, false);
+}
+
 function openRemoteControls() {
   if (lcdOpen && lcdPage === 'dev') lcdGoPage('activities');
   else lcdOpenToPage('dev');
@@ -1206,7 +1280,7 @@ function renderStatus(hass) {
   }
   const indicator = document.getElementById('lcd-link');
   indicator.dataset.bars = bars;
-  indicator.title = signalLabel + ' · Hub selector and command log';
+  indicator.title = signalLabel + ' · Remote settings';
   indicator.setAttribute('aria-label', indicator.title);
 }
 
@@ -1741,6 +1815,7 @@ for (const [id, target] of [
     button.classList.add('rb-placeholder');
   }
 }
+loadButtonStyle();
 configureConsoleLink();
 renderStatus(host.hass);
 renderClock();

@@ -1,0 +1,109 @@
+<svg viewBox="0 0 284 1120" width="284" height="1120" xmlns="http://w3.org">
+  <defs>
+    <!-- 1. Sharp Metallic Chrome Outer Bezel -->
+    <linearGradient id="chrome-bezel" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3a3a3a"/>
+      <stop offset="3.5%" stop-color="#f5f5f5"/>
+      <stop offset="7%" stop-color="#707070"/>
+      <stop offset="12%" stop-color="#d8d8d8"/>
+      <stop offset="50%" stop-color="#888888"/>
+      <stop offset="88%" stop-color="#d8d8d8"/>
+      <stop offset="93%" stop-color="#707070"/>
+      <stop offset="96.5%" stop-color="#f5f5f5"/>
+      <stop offset="100%" stop-color="#3a3a3a"/>
+    </linearGradient>
+
+    <!-- 2. High-Contrast Razor-Sharp Piano-Black Gloss -->
+    <linearGradient id="gloss-body" x1="0%" y1="0%" x2="100%" y2="0%" color-interpolation="linearRGB">
+      <stop offset="0%" stop-color="#020202"/>
+      <stop offset="2.8%" stop-color="#050505"/>
+      <stop offset="4.2%" stop-color="#8c8c8c"/>
+      <stop offset="5.4%" stop-color="#d8d8d8"/>
+      <stop offset="6.4%" stop-color="#5c5c5c"/>
+      <stop offset="7.8%" stop-color="#0c0c0c"/>
+      <stop offset="10.5%" stop-color="#030303"/>
+      <stop offset="13.5%" stop-color="#1a1a1a"/>
+      <stop offset="16%" stop-color="#050505"/>
+      <stop offset="50%" stop-color="#0a0a0a"/>
+      <stop offset="84%" stop-color="#050505"/>
+      <stop offset="86.5%" stop-color="#1a1a1a"/>
+      <stop offset="89.5%" stop-color="#030303"/>
+      <stop offset="92.2%" stop-color="#0c0c0c"/>
+      <stop offset="93.6%" stop-color="#5c5c5c"/>
+      <stop offset="94.6%" stop-color="#d8d8d8"/>
+      <stop offset="95.8%" stop-color="#8c8c8c"/>
+      <stop offset="97.2%" stop-color="#050505"/>
+      <stop offset="100%" stop-color="#020202"/>
+    </linearGradient>
+
+    <!-- 3. Crisp Top Crown Specular Reflection -->
+    <linearGradient id="top-crown-sheen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65"/>
+      <stop offset="25%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="60%" stop-color="#ffffff" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- 4. Crisp Bottom Chin Specular Reflection -->
+    <linearGradient id="bottom-chin-sheen" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="30%" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- 5. Subtle Glass Reflection Overlay (10% white fading to 0%) -->
+    <linearGradient id="lcd-glass-glare" x1="0%" y1="0%" x2="100%" y2="35%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.10"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Flatter Top/Bottom Silhouette Clip Path -->
+    <clipPath id="body-clip">
+      <path d="M 142 6 C 236 6 278 14 278 44 V 1076 C 278 1106 236 1114 142 1114 C 48 1114 6 1106 6 1076 V 44 C 6 14 48 6 142 6 Z"/>
+    </clipPath>
+
+    <!-- Centered LCD Clip Path (shifted +12px horizontally for 284px width) -->
+    <clipPath id="lcd-clip">
+      <rect x="30" y="64" width="224" height="316" rx="10"/>
+    </clipPath>
+  </defs>
+
+  <!-- ==================== LAYER 1: GLOSSY CHROME & PIANO-BLACK BODY ==================== -->
+  <g id="remote-body-layer">
+    <!-- Outer Chrome Trim -->
+    <path d="M 142 3 C 239 3 281 12 281 43 V 1077 C 281 1108 239 1117 142 1117 C 45 1117 3 1108 3 1077 V 43 C 3 12 45 3 142 3 Z" fill="url(#chrome-bezel)" stroke="#262626" stroke-width="1"/>
+
+    <!-- Glossy Piano-Black Shell -->
+    <g clip-path="url(#body-clip)">
+      <!-- Base sharp cylindrical reflection -->
+      <rect x="0" y="0" width="284" height="1120" fill="url(#gloss-body)"/>
+
+      <!-- Top crown studio highlight -->
+      <rect x="0" y="6" width="284" height="34" fill="url(#top-crown-sheen)"/>
+
+      <!-- Crisp inner black edge groove -->
+      <path d="M 142 7 C 235 7 276 15 276 44 V 1076 C 276 1105 235 1113 142 1113 C 49 1113 8 1105 8 1076 V 44 C 8 15 49 7 142 7 Z" fill="none" stroke="#000000" stroke-width="2.5"/>
+
+      <!-- Razor-sharp inner specular pinstripe -->
+      <path d="M 142 9 C 233 9 274 17 274 45 V 1075 C 274 1103 233 1111 142 1111 C 51 1111 10 1103 10 1075 V 45 C 10 17 51 9 142 9 Z" fill="none" stroke="#ffffff" stroke-width="0.9" opacity="0.38"/>
+
+      <!-- Bottom chin studio highlight -->
+      <rect x="0" y="1084" width="284" height="30" fill="url(#bottom-chin-sheen)"/>
+    </g>
+  </g>
+
+  <!-- ==================== LAYER 2: LCD DARK NAVY BASE (#080D1C) ==================== -->
+  <g id="lcd-base-layer">
+    <rect x="28.5" y="62.5" width="227" height="319" rx="11" fill="#020203" stroke="#2c313d" stroke-width="1.2"/>
+    <rect x="30" y="64" width="224" height="316" rx="10" fill="#080D1C"/>
+  </g>
+
+  <!-- PLACE YOUR NEON UI TILES & LABELS HERE (SHIFTED +12PX IN X) -->
+
+  <!-- ==================== LAYER 3: SEPARATE GLASS REFLECTION OVERLAY ==================== -->
+  <g id="lcd-reflection-layer" clip-path="url(#lcd-clip)" pointer-events="none">
+    <polygon points="30,64 227,64 107,380 30,380" fill="url(#lcd-glass-glare)"/>
+    <line x1="32" y1="65" x2="252" y2="65" stroke="#ffffff" stroke-width="0.8" opacity="0.10"/>
+  </g>
+</svg>

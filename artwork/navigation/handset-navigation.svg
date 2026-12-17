@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="nav-cluster" width="100%" viewBox="16 32 368 336" fill="#242424" stroke="#505050" stroke-width="2">
+  <defs>
+    <path id="nav-dpad-face" vector-effect="non-scaling-stroke" d="M 200 82 C 238 82 318 162 318 200 C 318 238 238 318 200 318 C 162 318 82 238 82 200 C 82 162 162 82 200 82 Z"/>
+    <path id="nav-volume-face" vector-effect="non-scaling-stroke" d="M 30 96 H 115.5 A 7 7 0 0 1 120.45 108.35 C 94.5 135.5 63 166.5 63 200 C 63 233.5 94.5 264.5 120.45 291.65 A 7 7 0 0 1 115.5 304 H 30 A 14 14 0 0 1 16 290 V 110 A 14 14 0 0 1 30 96 Z"/>
+    <path id="nav-channel-face" vector-effect="non-scaling-stroke" d="M 284.5 96 H 370 A 14 14 0 0 1 384 110 V 290 A 14 14 0 0 1 370 304 H 284.5 A 7 7 0 0 1 279.55 291.65 C 305.5 264.5 337 233.5 337 200 C 337 166.5 305.5 135.5 279.55 108.35 A 7 7 0 0 1 284.5 96 Z"/>
+    <clipPath id="vol-clip"><use href="#nav-volume-face"/></clipPath>
+    <clipPath id="ch-clip"><use href="#nav-channel-face"/></clipPath>
+    <clipPath id="dpad-clip"><use href="#nav-dpad-face"/></clipPath>
+
+    <linearGradient id="nav-shaded-face" x1="0%" y1="0%" x2="0%" y2="100%" color-interpolation="linearRGB">
+      <stop offset="0%" stop-color="#343434" />
+      <stop offset="28%" stop-color="#2d2d2d" />
+      <stop offset="62%" stop-color="#242424" />
+      <stop offset="100%" stop-color="#1c1c1c" />
+    </linearGradient>
+    <linearGradient id="nav-shaded-rim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#666666" />
+      <stop offset="45%" stop-color="#3a3a3a" />
+      <stop offset="100%" stop-color="#151515" />
+    </linearGradient>
+    <linearGradient id="nav-shaded-rocker" x1="0%" y1="0%" x2="0%" y2="100%" color-interpolation="linearRGB">
+      <stop offset="0%" stop-color="#282828" />
+      <stop offset="14%" stop-color="#212121" />
+      <stop offset="28%" stop-color="#1d1d1d" />
+      <stop offset="48%" stop-color="#222222" />
+      <stop offset="68%" stop-color="#2a2a2a" />
+      <stop offset="86%" stop-color="#323232" />
+      <stop offset="100%" stop-color="#2a2a2a" />
+    </linearGradient>
+    <linearGradient id="nav-shaded-rocker-rim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#464646" />
+      <stop offset="35%" stop-color="#282828" />
+      <stop offset="75%" stop-color="#484848" />
+      <stop offset="100%" stop-color="#5a5a5a" />
+    </linearGradient>
+    <radialGradient id="nav-shaded-dpad" cx="50%" cy="46%" r="56%" color-interpolation="linearRGB">
+      <stop offset="32%" stop-color="#222222" />
+      <stop offset="52%" stop-color="#272727" />
+      <stop offset="74%" stop-color="#2d2d2d" />
+      <stop offset="90%" stop-color="#262626" />
+      <stop offset="100%" stop-color="#1f1f1f" />
+    </radialGradient>
+    <radialGradient id="nav-shaded-ok" cx="50%" cy="34%" r="64%" color-interpolation="linearRGB">
+      <stop offset="0%" stop-color="#393939" />
+      <stop offset="30%" stop-color="#313131" />
+      <stop offset="60%" stop-color="#272727" />
+      <stop offset="85%" stop-color="#1f1f1f" />
+      <stop offset="100%" stop-color="#181818" />
+    </radialGradient>
+    <filter id="nav-shaded-key" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.75" result="sh" />
+      <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="1" seed="3" result="ns" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.032 0" in="ns" result="dg" />
+      <feComposite in="dg" in2="SourceGraphic" operator="in" result="cd" />
+      <feOffset dx="0" dy="1.2" in="SourceAlpha" result="ot" />
+      <feComposite in="SourceAlpha" in2="ot" operator="out" result="te" />
+      <feFlood flood-color="#ffffff" flood-opacity="0.16" result="wg" />
+      <feComposite in="wg" in2="te" operator="in" result="bl" />
+      <feMerge>
+        <feMergeNode in="sh" />
+        <feMergeNode in="cd" />
+        <feMergeNode in="bl" />
+      </feMerge>
+    </filter>
+    <filter id="nav-shaded-rocker-light" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.75" result="sh" />
+      <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="1" seed="7" result="ns" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.032 0" in="ns" result="dg" />
+      <feComposite in="dg" in2="SourceGraphic" operator="in" result="cd" />
+      <feOffset dx="0" dy="-1.2" in="SourceAlpha" result="ob" />
+      <feComposite in="SourceAlpha" in2="ob" operator="out" result="be" />
+      <feFlood flood-color="#ffffff" flood-opacity="0.14" result="bg" />
+      <feComposite in="bg" in2="be" operator="in" result="bb" />
+      <feMerge>
+        <feMergeNode in="sh" />
+        <feMergeNode in="cd" />
+        <feMergeNode in="bb" />
+      </feMerge>
+    </filter>
+  </defs>
+  <path class="sf nav-face-tl" vector-effect="non-scaling-stroke" d="M 32 32 H 164 A 14 14 0 0 1 178 46 V 60.5 A 7 7 0 0 1 172.09 67.22 C 166.49 69.88 160.96 73.83 155.44 78.07 A 8 8 0 0 1 150.2 80 H 24 A 8 8 0 0 1 16 72 V 48 A 16 16 0 0 1 32 32 Z"/>
+  <path class="sf nav-face-tr" vector-effect="non-scaling-stroke" d="M 236 32 H 368 A 16 16 0 0 1 384 48 V 72 A 8 8 0 0 1 376 80 H 249.8 A 8 8 0 0 1 244.56 78.07 C 239.04 73.83 233.51 69.88 227.91 67.22 A 7 7 0 0 1 222 60.5 V 46 A 14 14 0 0 1 236 32 Z"/>
+  <path class="sf nav-face-bl" vector-effect="non-scaling-stroke" d="M 24 320 H 150.2 A 8 8 0 0 1 155.44 321.93 C 160.96 326.17 166.49 330.12 172.09 332.78 A 7 7 0 0 1 178 339.5 V 354 A 14 14 0 0 1 164 368 H 32 A 16 16 0 0 1 16 352 V 328 A 8 8 0 0 1 24 320 Z"/>
+  <path class="sf nav-face-br" vector-effect="non-scaling-stroke" d="M 249.8 320 H 376 A 8 8 0 0 1 384 328 V 352 A 16 16 0 0 1 368 368 H 236 A 14 14 0 0 1 222 354 V 339.5 A 7 7 0 0 1 227.91 332.78 C 233.51 330.12 239.04 326.17 244.56 321.93 A 8 8 0 0 1 249.8 320 Z"/>
+  <use class="sf nav-rocker" href="#nav-volume-face"/>
+  <use class="sf nav-rocker" href="#nav-channel-face"/>
+  <use class="diamond" href="#nav-dpad-face"/>
+  <!-- NAVIGATION_HIT_AREAS -->
+  <circle id="ok-btn" class="okc" cx="200" cy="200" r="56" fill="#0d0d0d" stroke="none"/>
+  <circle class="sf nav-labels" vector-effect="non-scaling-stroke" cx="200" cy="200" r="49"/>
+  <g class="nav-labels" fill="#e0e0e0" stroke="none" font-family="system-ui, sans-serif"
+     font-size="16" font-weight="400" text-anchor="middle" dominant-baseline="central" aria-hidden="true">
+    <text x="41" y="200">Vol</text>
+    <text x="359" y="182">Ch</text>
+    <line x1="348" y1="200" x2="370" y2="200" stroke="#e0e0e0" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="359" y="218">Pg</text>
+    <text x="200" y="200" font-size="20" letter-spacing=".5">OK</text>
+    <g fill="none" stroke="#e0e0e0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 88 341 H 93 L 101 334 V 356 L 93 349 H 88 Z"/>
+      <line x1="86" y1="355" x2="105" y2="335"/>
+      <path d="M 294 350 H 316 A 6 6 0 0 0 316 338 H 302 M 306 333 L 298 338 L 306 343"/>
+    </g>
+  </g>
+</svg>
