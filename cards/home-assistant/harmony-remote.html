@@ -1,30 +1,19 @@
 <!DOCTYPE html>
+<!--
+  Harmony-NX Home Assistant card: the touchscreen and the remote's behaviour.
+
+  build.py turns this file into harmony-remote-ng-card.js. The handset artwork
+  is <harmony-handset> (handset/), which this card fills with its screen and
+  listens to for key presses. Home Assistant access lives in backends.js.
+  The script at the end runs inside initRemote(cardHost, setup) in the built card.
+-->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HArmony Remote-NG</title>
+<title>Harmony-NX Home Assistant card</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html {
-    width: 100%;
-    min-height: 100%;
-    background: #1e1e1e !important;
-    background-color: #1e1e1e !important;
-  }
-
-  body {
-    width: 100%;
-    min-height: 100vh;
-    background: #1e1e1e !important;
-    background-color: #1e1e1e !important;
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    overflow-y: auto;
-    scrollbar-gutter: stable;
-  }
   .rm-wrap {
     display: flex;
     align-items: center;
@@ -33,33 +22,6 @@
     width: 100%;
     background: #1e1e1e !important;
     background-color: #1e1e1e !important;
-  }
-  .rm {
-    width: 220px;
-    background: #111;
-    border: 1px solid #1e1e1e;
-    border-radius: 32px;
-    padding: 14px 12px 37px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    position: relative;
-    --key-face: #252525;
-    --key-edge: #505050;
-    --key-border-width: 2px;
-    --key-gap: 5px;
-    --key-height: 32px;
-  }
-
-  .remote-wordmark {
-    color: #e4e0dc;
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: -.04em;
-    line-height: 1.5;
-    text-align: center;
-    width: 100%;
   }
 
   /* ── Neon touchscreen ── */
@@ -224,510 +186,168 @@
   .lcd-empty { color: #c6cce8; padding: 7px 2px; }
   .dnd-src { opacity: .35; }
   .dnd-over { outline: 1px solid #51e6ff; }
-
-  /* ── Remote buttons ── */
-  .row { display: flex; gap: var(--key-gap); width: 100%; }
-  .rb, .cb {
-    appearance: none;
-    background: var(--key-face);
-    border: var(--key-border-width) solid var(--key-edge);
-    border-radius: 7px;
-    color: #aaa;
-    cursor: pointer;
-    min-width: 0;
-    padding: 0;
-    flex: 1;
-    transition: background-color .12s, color .12s, border-color .12s;
-  }
-  .rb {
-    height: var(--key-height);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font: inherit;
-    font-size: 11px;
-    line-height: 1;
-  }
-  :is(.rb, .cb):not(:disabled):is(:hover, :active) {
-    background: #303030;
-    border-color: #777;
-    color: #fff;
-  }
-  :is(.rb, .cb, .pp):focus-visible {
-    outline: 2px solid #aaa;
-    outline-offset: -3px;
-  }
-  .rb svg, .pp svg { pointer-events: none; }
-
-  .rocker-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 43px minmax(0, 1fr);
-    grid-template-rows: repeat(2, var(--key-height));
-    gap: var(--key-gap);
-    width: 100%;
-    padding-top: 5px;
-    border-top: 1px solid #222;
-  }
-  .split-rocker {
-    grid-area: 1 / 2 / span 2;
-    display: grid;
-    grid-template-rows: 1fr 1fr;
-    border: var(--key-border-width) solid var(--key-edge);
-    border-radius: 7px;
-    overflow: hidden;
-    background: var(--key-face);
-  }
-  .pp {
-    appearance: none;
-    min-height: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #aaa;
-    cursor: pointer;
-    transition: background-color .12s;
-  }
-  .pp + .pp { border-top: 1px solid var(--key-edge); }
-  .pp:is(:hover, :active) { background: #303030; }
-
-  .navigation {
-    position: relative;
-    width: 100%;
-    --key-face: #242424;
-  }
-  .nav-cluster {
-    display: block;
-    width: calc(100% - var(--key-border-width));
-    height: auto;
-    margin-inline: auto;
-    overflow: visible;
-    stroke-width: var(--key-border-width);
-  }
-  .navigation .nav-slot {
-    position: absolute;
-    width: calc((100% - var(--key-border-width)) * .44021739);
-    height: calc(100% / 7);
-    border: 0;
-    background: transparent;
-  }
-  /* Button faces span x=16..178 and y=32..80 in the fitted SVG viewBox. */
-  .nav-slot.top { top: 0; font-size: 9px; color: #e0e0e0; }
-  .nav-slot.bottom { bottom: 0; }
-  .nav-slot.left { left: calc(var(--key-border-width) / 2); }
-  .nav-slot.right { right: calc(var(--key-border-width) / 2); }
-  .navigation .nav-slot:is(:hover, :active) { background: transparent; }
-  .navigation:has(.nav-slot.top.left:is(:hover, :active, :focus-visible)) .nav-face-tl,
-  .navigation:has(.nav-slot.top.right:is(:hover, :active, :focus-visible)) .nav-face-tr,
-  .navigation:has(.nav-slot.bottom.left:is(:hover, :active, :focus-visible)) .nav-face-bl,
-  .navigation:has(.nav-slot.bottom.right:is(:hover, :active, :focus-visible)) .nav-face-br {
-    fill: #303030;
-    stroke: #777;
-  }
-
-  .sf, .diamond { fill: var(--key-face); stroke: var(--key-edge); }
-  .okc { cursor: pointer; }
-  .okc:is(:hover, :active) + .sf { fill: #303030; }
-  .hit { fill: transparent; stroke: none; cursor: pointer; }
-  .hit:is(:hover, :active) { fill: rgba(255,255,255,0.08); }
-  .nav-labels { pointer-events: none; }
-  .eg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--key-gap); width: 100%; }
-  .guide-keys {
-    gap: 0;
-    border: var(--key-border-width) solid var(--key-edge);
-    border-radius: 999px;
-    overflow: hidden;
-    background: var(--key-face);
-  }
-  .guide-keys > .rb {
-    height: 24px;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-  }
-  .guide-keys > .rb + .rb { border-left: 1px solid var(--key-edge); }
-
-  .cb { height: 18px; position: relative; }
-  .cb-ring {
-    position: absolute;
-    inset: 3px 6px;
-    border: 2px solid var(--ring-color, transparent);
-    border-radius: 999px;
-    pointer-events: none;
-  }
-  .cb:not(:disabled) .cb-ring {
-    box-shadow: 0 0 4px color-mix(in srgb, var(--ring-color, transparent) 55%, transparent);
-  }
-  .guide-keys > .rb:disabled { color: #666; cursor: default; }
-
-  /* Shaded finish from the button artwork, applied to the existing key geometry. */
-  .rm[data-button-style="shaded"] {
-    --shaded-face: linear-gradient(to bottom, #343434 0%, #2d2d2d 28%, #242424 62%, #1c1c1c 100%);
-    --shaded-rim: linear-gradient(to bottom, #666666 0%, #3a3a3a 45%, #151515 100%);
-    --shaded-rocker: linear-gradient(to bottom, #282828 0%, #212121 14%, #1d1d1d 28%, #222222 48%, #2a2a2a 68%, #323232 86%, #2a2a2a 100%);
-    --shaded-rocker-rim: linear-gradient(to bottom, #464646 0%, #282828 35%, #484848 75%, #5a5a5a 100%);
-    --shaded-shadow: 0 2px 4px #0009, inset 0 1px #fff2;
-  }
-  .rm[data-button-style="shaded"] :is(.rb, .cb, .guide-keys, .split-rocker) {
-    background: var(--shaded-face) padding-box, var(--shaded-rim) border-box;
-    border-color: transparent;
-    box-shadow: var(--shaded-shadow);
-  }
-  .rm[data-button-style="shaded"] .split-rocker {
-    background: var(--shaded-rocker) padding-box, var(--shaded-rocker-rim) border-box;
-  }
-  .rm[data-button-style="shaded"] :is(.guide-keys > .rb, .navigation .nav-slot) {
-    background: transparent;
-    box-shadow: none;
-  }
-  .rm[data-button-style="shaded"] .guide-keys > .rb + .rb { border-left-color: #121212; }
-  .rm[data-button-style="shaded"] .pp + .pp { border-top-color: #121212; }
-  .rm[data-button-style="shaded"] :is(.rb, .cb, .pp):not(:disabled):hover { filter: brightness(1.14); }
-  .rm[data-button-style="shaded"] :is(.rb, .cb, .pp):not(:disabled):active { filter: brightness(.88); }
-
-  .rm[data-button-style="shaded"] .nav-cluster :is(.sf,.diamond) {
-    fill: url(#nav-shaded-face);
-    stroke: url(#nav-shaded-rim);
-    filter: url(#nav-shaded-key);
-  }
-  .rm[data-button-style="shaded"] .nav-cluster .nav-rocker {
-    fill: url(#nav-shaded-rocker);
-    stroke: url(#nav-shaded-rocker-rim);
-    filter: url(#nav-shaded-rocker-light);
-  }
-  .rm[data-button-style="shaded"] .nav-cluster .diamond { fill: url(#nav-shaded-dpad); }
-  .rm[data-button-style="shaded"] .nav-cluster .okc + circle { fill: url(#nav-shaded-ok); }
-  .rm[data-button-style="shaded"] .nav-slot { color: #ececec; text-shadow: 0 1px 1px #000a; }
-
-  /* ── Lights cluster ── */
-  .light-sel {
-    color: #ffcc44 !important;
-  }
-  .rb-placeholder {
-    opacity: 0.18;
-    pointer-events: none;
-  }
-
-
 </style>
 </head>
 <body>
 
-<!-- Inline SVG icon definitions — no external dependencies -->
-<svg style="display:none">
-  <defs>
-    <g id="ico-power">
-      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-      <path d="M7 6a7.75 7.75 0 1 0 10 0"/>
-      <path d="M12 4l0 8"/>
-    </g>
-    <g id="ico-skip-back">
-      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-      <path d="M20 5v14l-12 -7z"/>
-      <path d="M4 5l0 14"/>
-    </g>
-    <g id="ico-skip-fwd">
-      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-      <path d="M4 5v14l12 -7z"/>
-      <path d="M20 5l0 14"/>
-    </g>
-    <g id="ico-stop">
-      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-      <path d="M5 5m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z"/>
-    </g>
-    <g id="ico-circle">
-      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-      <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/>
-    </g>
-    <g id="ico-vol-off">
-      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-      <path d="M15 8a5 5 0 0 1 1.912 4.934m-1.377 2.602a5 5 0 0 1 -.535 .464"/>
-      <path d="M17.7 5a9 9 0 0 1 2.362 11.086m-1.676 2.299a9 9 0 0 1 -.686 .615"/>
-      <path d="M9.069 5.054l.431 -.554a.8 .8 0 0 1 1.5 .5v2m0 4v8a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l1.294 -1.664"/>
-      <path d="M3 3l18 18"/>
-    </g>
-    <g id="ico-back">
-      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-      <path d="M9 14l-4 -4l4 -4"/>
-      <path d="M5 10h11a4 4 0 1 1 0 8h-1"/>
-    </g>
-    <g id="ico-bulb">
-      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-      <path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3"/>
-      <path d="M9.7 17l4.6 0"/>
-    </g>
-    <g id="ico-plug-uk">
-      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-      <rect x="2.5" y="2.5" width="19" height="19" rx="2"/>
-      <rect x="10" y="5.5" width="4" height="3.5" rx="0.5"/>
-      <rect x="5" y="13" width="5.5" height="3.5" rx="0.5"/>
-      <rect x="13.5" y="13" width="5.5" height="3.5" rx="0.5"/>
-    </g>
-    <g id="ico-sun">
-      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-      <path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/>
-      <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/>
-    </g>
-    <g id="ico-blind">
-      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-      <path fill="currentColor" stroke="none" d="M3,2H21A1,1 0 0,1 22,3V5A1,1 0 0,1 21,6H20V13A1,1 0 0,1 19,14H13V16.17C14.17,16.58 15,17.69 15,19A3,3 0 0,1 12,22A3,3 0 0,1 9,19C9,17.69 9.83,16.58 11,16.17V14H5A1,1 0 0,1 4,13V6H3A1,1 0 0,1 2,5V3A1,1 0 0,1 3,2M12,18A1,1 0 0,0 11,19A1,1 0 0,0 12,20A1,1 0 0,0 13,19A1,1 0 0,0 12,18Z"/>
-    </g>
-  </defs>
-</svg>
-
-    <div id="act-list"></div>
-  </div>
-</div>
-
-<div class="rm-wrap"><div class="rm">
-
-  <div class="remote-wordmark">HArmony-NX</div>
-
-  <div class="screen" id="lcd">
-    <div id="lcd-header">
-      <div class="lcd-header-row lcd-status-row">
-        <a class="lcd-icon-btn" id="lcd-settings" target="_blank" rel="noopener noreferrer"
-           aria-label="Open Harmony Hub console in a new tab" aria-disabled="true">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-            <path stroke-linejoin="round" d="M10 3h4l.8 2.5 2 .8 2.4-1.1 2 3.4-1.8 1.8v2.3l1.8 1.8-2 3.4-2.4-1.1-2 .8L14 20h-4l-.8-2.4-2-.8-2.4 1.1-2-3.4 1.8-1.8v-2.3L2.8 8.6l2-3.4 2.4 1.1 2-.8z"/>
-            <circle cx="12" cy="11.5" r="3"/>
-          </svg>
-        </a>
-        <button class="lcd-icon-btn" id="lcd-link" onclick="openRemoteControls()" aria-label="Remote settings">
-          <svg width="15" height="13" viewBox="0 0 15 13" fill="currentColor" aria-hidden="true">
-            <rect x="0" y="9" width="2.5" height="3"/><rect x="4" y="7" width="2.5" height="5"/>
-            <rect x="8" y="4" width="2.5" height="8"/><rect x="12" y="1" width="2.5" height="11"/>
-          </svg>
-        </button>
-        <span id="lcd-battery" role="img" aria-label="Handset battery unavailable">
-          <svg width="19" height="12" viewBox="0 0 21 13" aria-hidden="true">
-            <rect x="1" y="2" width="17" height="9" rx="1.2" fill="none" stroke="currentColor"/>
-            <rect x="19" y="4.5" width="1.6" height="4" rx=".4" fill="currentColor"/>
-            <rect id="lcd-battery-level" x="3" y="4" width="0" height="5" rx=".5"/>
-          </svg>
-          <span id="lcd-battery-value" aria-hidden="true">—</span>
-        </span>
-        <time id="lcd-clock"></time>
-      </div>
-      <div class="lcd-header-row">
-        <span id="lcd-act-name">Remote</span>
-        <div id="lcd-dots" aria-label="Touchscreen pages"></div>
-        <button class="lcd-icon-btn" id="lcd-toggle-btn" onclick="lcdToggle()" aria-label="Expand touchscreen" aria-expanded="false">▾</button>
-      </div>
-    </div>
-    <div id="lcd-body" inert>
-      <div id="lcd-body-inner">
-        <div id="lcd-pages">
-          <section class="lcd-page" id="lp-activities" aria-label="Activities">
-            <div id="act-lcd-list"></div>
-            <div id="home-pager">
-              <button id="home-prev" onclick="stepHome(-1)" aria-label="Previous activity tiles">‹</button>
-              <span id="home-count"></span>
-              <button id="home-next" onclick="stepHome(1)" aria-label="More activity tiles">›</button>
-            </div>
-          </section>
-          <section class="lcd-page" id="lp-macros" aria-label="Screen buttons" hidden>
-            <div class="ch-grid" id="macro-grid"></div>
-          </section>
-          <section class="lcd-page" id="lp-numpad" aria-label="Number pad" hidden>
-            <h2 class="neon-heading">Number Pad</h2>
-            <div id="numpad-grid"></div>
-          </section>
-          <section class="lcd-page" id="lp-channels" aria-label="Favourites" hidden>
-            <h2 class="neon-heading">Favourites</h2>
-            <div class="ch-grid" id="ch-grid"></div>
-          </section>
-          <section class="lcd-page" id="lp-dev" aria-label="Remote settings" hidden>
-            <div class="cfg-section">
-              <h2 class="neon-heading">Hub</h2>
-              <div class="hub-toggle">
-                <button class="hub-btn on" id="hub-lr-btn" onclick="setHub('lr')">Harmony NG</button>
-                <button class="hub-btn" id="hub-bed-btn" onclick="setHub('bed')">Stock Harmony</button>
-              </div>
-            </div>
-            <div class="cfg-section">
-              <h2 class="neon-heading">Button style</h2>
-              <div class="hub-toggle" role="group" aria-label="Button style">
-                <button type="button" class="hub-btn" id="style-flat-btn" onclick="setButtonStyle('flat')" aria-pressed="true">Flat</button>
-                <button type="button" class="hub-btn" id="style-shaded-btn" onclick="setButtonStyle('shaded')" aria-pressed="false">Shaded</button>
-              </div>
-            </div>
-            <div class="cfg-section">
-              <h2 class="neon-heading">Command Log</h2>
-              <div id="cmd-log"></div>
-            </div>
-          </section>
-          <section class="lcd-page" id="lp-devices" aria-label="Devices" hidden>
-            <div id="dev-list"></div>
-          </section>
-          <section class="lcd-page" id="lp-devcmds" aria-label="Device commands" hidden>
-            <div class="dev-panel-hdr">
-              <button id="dev-back-btn" onclick="lcdGoPage('devices')" aria-label="Back to devices">‹</button>
-              <span id="dev-target-label"></span>
-              <div class="dev-tabs">
-                <button class="dev-tab" id="tab-mapped" onclick="showDevTab('mapped')">Mapped</button>
-                <button class="dev-tab on" id="tab-all" onclick="showDevTab('all')">All</button>
-              </div>
-            </div>
-            <div id="dev-cmds"></div>
-          </section>
+<div class="rm-wrap">
+  <harmony-handset layout="home-assistant">
+    <div class="screen" id="lcd" slot="screen">
+      <div id="lcd-header">
+        <div class="lcd-header-row lcd-status-row">
+          <a class="lcd-icon-btn" id="lcd-settings" target="_blank" rel="noopener noreferrer"
+             aria-label="Open Harmony Hub console in a new tab" aria-disabled="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path stroke-linejoin="round" d="M10 3h4l.8 2.5 2 .8 2.4-1.1 2 3.4-1.8 1.8v2.3l1.8 1.8-2 3.4-2.4-1.1-2 .8L14 20h-4l-.8-2.4-2-.8-2.4 1.1-2-3.4 1.8-1.8v-2.3L2.8 8.6l2-3.4 2.4 1.1 2-.8z"/>
+              <circle cx="12" cy="11.5" r="3"/>
+            </svg>
+          </a>
+          <button class="lcd-icon-btn" id="lcd-link" onclick="openRemoteControls()" aria-label="Remote settings">
+            <svg width="15" height="13" viewBox="0 0 15 13" fill="currentColor" aria-hidden="true">
+              <rect x="0" y="9" width="2.5" height="3"/><rect x="4" y="7" width="2.5" height="5"/>
+              <rect x="8" y="4" width="2.5" height="8"/><rect x="12" y="1" width="2.5" height="11"/>
+            </svg>
+          </button>
+          <span id="lcd-battery" role="img" aria-label="Handset battery unavailable">
+            <svg width="19" height="12" viewBox="0 0 21 13" aria-hidden="true">
+              <rect x="1" y="2" width="17" height="9" rx="1.2" fill="none" stroke="currentColor"/>
+              <rect x="19" y="4.5" width="1.6" height="4" rx=".4" fill="currentColor"/>
+              <rect id="lcd-battery-level" x="3" y="4" width="0" height="5" rx=".5"/>
+            </svg>
+            <span id="lcd-battery-value" aria-hidden="true">—</span>
+          </span>
+          <time id="lcd-clock"></time>
+        </div>
+        <div class="lcd-header-row">
+          <span id="lcd-act-name">Remote</span>
+          <div id="lcd-dots" aria-label="Touchscreen pages"></div>
+          <button class="lcd-icon-btn" id="lcd-toggle-btn" onclick="lcdToggle()" aria-label="Expand touchscreen" aria-expanded="false">▾</button>
         </div>
       </div>
-    </div><!-- #lcd-body -->
-  </div><!-- .screen -->
-
-
-  <div class="row">
-    <button class="rb" onclick="cmd('PowerOff')">
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-power"/></svg>
-    </button>
-    <button class="rb" onclick="cmd('Menu')">Menu</button>
-  </div>
-
-  <div class="rocker-row">
-    <button class="rb" onclick="cmd('SkipBack')">
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-skip-back"/></svg>
-    </button>
-    <div class="split-rocker">
-      <button type="button" class="pp" aria-label="Play" onclick="cmd('Play')">
-        <svg width="11" height="13" viewBox="0 0 11 13"><polygon points="0,0 11,6.5 0,13" fill="#aaa"/></svg>
-      </button>
-      <button type="button" class="pp" aria-label="Pause" onclick="cmd('Pause')">
-        <svg width="11" height="13" viewBox="0 0 11 13"><rect x="0" y="0" width="4" height="13" fill="#aaa" rx="0.5"/><rect x="7" y="0" width="4" height="13" fill="#aaa" rx="0.5"/></svg>
-      </button>
-    </div>
-    <button class="rb" onclick="cmd('SkipForward')">
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-skip-fwd"/></svg>
-    </button>
-    <button class="rb" onclick="cmd('Record')" style="color:#aa3030">
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aa3030" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="position:relative;top:2px"><use href="#ico-circle"/></svg>
-    </button>
-    <button class="rb" onclick="cmd('Stop')">
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="position:relative;top:2px"><use href="#ico-stop"/></svg>
-    </button>
-  </div>
-
-  <div class="navigation">
-    <!-- HANDSET_NAVIGATION -->
-    <template id="navigation-hit-areas">
-    <rect class="hit" x="16" y="96" width="108" height="104" clip-path="url(#vol-clip)" onmousedown="volPress('VolumeUp')" onmouseup="volRelease('VolumeUp')" onmouseleave="volRelease('VolumeUp')" ontouchstart="event.preventDefault();volPress('VolumeUp')" ontouchend="volRelease('VolumeUp')"/>
-    <rect class="hit" x="16" y="200" width="108" height="104" clip-path="url(#vol-clip)" onmousedown="volPress('VolumeDown')" onmouseup="volRelease('VolumeDown')" onmouseleave="volRelease('VolumeDown')" ontouchstart="event.preventDefault();volPress('VolumeDown')" ontouchend="volRelease('VolumeDown')"/>
-    <rect class="hit" x="276" y="96" width="108" height="104" clip-path="url(#ch-clip)" onmousedown="chPgBtn('ChannelUp')" onmouseup="stopRepeat()" onmouseleave="stopRepeat()" ontouchstart="event.preventDefault();chPgBtn('ChannelUp')" ontouchend="stopRepeat()"/>
-    <rect class="hit" x="276" y="200" width="108" height="104" clip-path="url(#ch-clip)" onmousedown="chPgBtn('ChannelDown')" onmouseup="stopRepeat()" onmouseleave="stopRepeat()" ontouchstart="event.preventDefault();chPgBtn('ChannelDown')" ontouchend="stopRepeat()"/>
-    <circle class="hit" cx="200" cy="200" r="120" clip-path="url(#dpad-clip)" onmousedown="dpadStart(event)" onmouseup="stopRepeat()" onmouseleave="stopRepeat()" ontouchstart="event.preventDefault();dpadStart(event)" ontouchend="stopRepeat()"/>
-    </template>
-    <button class="rb nav-slot top left" onclick="actBtn()">ACTIVITIES</button>
-    <button class="rb nav-slot top right" onclick="devBtn()">DEVICES</button>
-    <button class="rb nav-slot bottom left" onclick="muteCmd()" aria-label="Mute"></button>
-    <button class="rb nav-slot bottom right" id="back-b" onclick="cmd('Back')" aria-label="Back"></button>
-  </div>
-
-  <div class="eg guide-keys">
-    <button class="rb" id="dvr-b"   onclick="cmd('DVR')">DVR</button>
-    <button class="rb" id="guide-b" onclick="cmd('Guide')">Guide</button>
-    <button class="rb" id="info-b"  onclick="cmd('Info')">Info</button>
-  </div>
-
-  <div class="eg">
-    <button class="rb" onclick="cmd('1')">1</button>
-    <button class="rb" onclick="cmd('2')">2</button>
-    <button class="rb" onclick="cmd('3')">3</button>
-    <button class="rb" onclick="cmd('4')">4</button>
-    <button class="rb" onclick="cmd('5')">5</button>
-    <button class="rb" onclick="cmd('6')">6</button>
-    <button class="rb" onclick="cmd('7')">7</button>
-    <button class="rb" onclick="cmd('8')">8</button>
-    <button class="rb" onclick="cmd('9')">9</button>
-    <button class="rb" onclick="cmd('Star')">*</button>
-    <button class="rb" onclick="cmd('0')">0</button>
-    <button class="rb" onclick="cmd('Pound')">#</button>
-  </div>
-
-  <div class="row">
-    <button class="cb" id="red-b"    onclick="cmd('Red')"    aria-label="Red"   ><span class="cb-ring" id="red-ring"></span></button>
-    <button class="cb" id="green-b"  onclick="cmd('Green')"  aria-label="Green" ><span class="cb-ring" id="green-ring"></span></button>
-    <button class="cb" id="yellow-b" onclick="cmd('Yellow')" aria-label="Yellow"><span class="cb-ring" id="yellow-ring"></span></button>
-    <button class="cb" id="blue-b"   onclick="cmd('Blue')"   aria-label="Blue"  ><span class="cb-ring" id="blue-ring"></span></button>
-  </div>
-
-
-  <!-- ── Lights + Sockets cluster ── -->
-  <div class="rocker-row">
-
-    <!-- Front Light: tap = select, hold = toggle -->
-    <button class="rb" id="light-front-btn"
-      onmousedown="lightBtnDown('front',event)" onmouseup="lightBtnUp('front',event)" onmouseleave="lightBtnLeave()"
-      ontouchstart="lightBtnDown('front',event)" ontouchend="lightBtnUp('front',event)" ontouchcancel="lightBtnLeave()">
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-bulb"/></svg>
-    </button>
-
-    <!-- Brightness rocker — spans both rows -->
-    <div class="split-rocker">
-      <div class="pp"
-        onmousedown="brightPress(5,event)" onmouseup="brightStop()" onmouseleave="brightStop()"
-        ontouchstart="brightPress(5,event)" ontouchend="brightStop()">
-        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-sun"/></svg>
-      </div>
-      <div class="pp"
-        onmousedown="brightPress(-5,event)" onmouseup="brightStop()" onmouseleave="brightStop()"
-        ontouchstart="brightPress(-5,event)" ontouchend="brightStop()">
-        <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-sun"/></svg>
-      </div>
-    </div>
-
-    <!-- Blind: tap = select -->
-    <button class="rb" id="blind-btn"
-      onclick="blindSelect()"
-      ontouchstart="event.preventDefault();blindSelect()">
-      <svg viewBox="0 0 24 24" width="14" height="14"><use href="#ico-blind"/></svg>
-    </button>
-
-    <!-- Back Light: tap = select, hold = toggle -->
-    <button class="rb" id="light-back-btn"
-      onmousedown="lightBtnDown('back',event)" onmouseup="lightBtnUp('back',event)" onmouseleave="lightBtnLeave()"
-      ontouchstart="lightBtnDown('back',event)" ontouchend="lightBtnUp('back',event)" ontouchcancel="lightBtnLeave()">
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-bulb"/></svg>
-    </button>
-
-    <!-- Button 4: unassigned -->
-    <button class="rb rb-placeholder" disabled>
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-plug-uk"/></svg>
-    </button>
-
-  </div>
-
-</div><!-- .rm --></div><!-- .rm-wrap -->
+      <div id="lcd-body" inert>
+        <div id="lcd-body-inner">
+          <div id="lcd-pages">
+            <section class="lcd-page" id="lp-activities" aria-label="Activities">
+              <div id="act-lcd-list"></div>
+              <div id="home-pager">
+                <button id="home-prev" onclick="stepHome(-1)" aria-label="Previous activity tiles">‹</button>
+                <span id="home-count"></span>
+                <button id="home-next" onclick="stepHome(1)" aria-label="More activity tiles">›</button>
+              </div>
+            </section>
+            <section class="lcd-page" id="lp-macros" aria-label="Screen buttons" hidden>
+              <div class="ch-grid" id="macro-grid"></div>
+            </section>
+            <section class="lcd-page" id="lp-numpad" aria-label="Number pad" hidden>
+              <h2 class="neon-heading">Number Pad</h2>
+              <div id="numpad-grid"></div>
+            </section>
+            <section class="lcd-page" id="lp-channels" aria-label="Favourites" hidden>
+              <h2 class="neon-heading">Favourites</h2>
+              <div class="ch-grid" id="ch-grid"></div>
+            </section>
+            <section class="lcd-page" id="lp-dev" aria-label="Remote settings" hidden>
+              <div class="cfg-section">
+                <h2 class="neon-heading">Hub</h2>
+                <div class="hub-toggle">
+                  <button class="hub-btn on" id="hub-lr-btn" onclick="setHub('lr')">Harmony</button>
+                  <button class="hub-btn" id="hub-bed-btn" onclick="setHub('bed')" hidden>Stock Harmony</button>
+                </div>
+              </div>
+              <div class="cfg-section">
+                <h2 class="neon-heading">Button style</h2>
+                <div class="hub-toggle" role="group" aria-label="Button style">
+                  <button type="button" class="hub-btn" id="style-flat-btn" onclick="setButtonStyle('flat')" aria-pressed="true">Flat</button>
+                  <button type="button" class="hub-btn" id="style-shaded-btn" onclick="setButtonStyle('shaded')" aria-pressed="false">Shaded</button>
+                </div>
+              </div>
+              <div class="cfg-section">
+                <h2 class="neon-heading">Command Log</h2>
+                <div id="cmd-log"></div>
+              </div>
+            </section>
+            <section class="lcd-page" id="lp-devices" aria-label="Devices" hidden>
+              <div id="dev-list"></div>
+            </section>
+            <section class="lcd-page" id="lp-devcmds" aria-label="Device commands" hidden>
+              <div class="dev-panel-hdr">
+                <button id="dev-back-btn" onclick="lcdGoPage('devices')" aria-label="Back to devices">‹</button>
+                <span id="dev-target-label"></span>
+                <div class="dev-tabs">
+                  <button class="dev-tab" id="tab-mapped" onclick="showDevTab('mapped')">Mapped</button>
+                  <button class="dev-tab on" id="tab-all" onclick="showDevTab('all')">All</button>
+                </div>
+              </div>
+              <div id="dev-cmds"></div>
+            </section>
+          </div>
+        </div>
+      </div><!-- #lcd-body -->
+    </div><!-- .screen -->
+  </harmony-handset>
+</div>
 
 <script>
-const NG = liveLayout;
 const NEON = /* NEON_THEME */ {activities: {}, devices: {}, labels: {}, wideIcons: []};
 const host = cardHost;
 const config = host._config;
-const stock = config.stock || {};
+const ha = new HomeAssistant(host);
+const handset = document.querySelector('harmony-handset');
 const home = config.home_controls || {};
-const LR_ENTITY = config.entity;
-const BED_ENTITY = stock.entity;
-const LR_ACTIVITY = config.activity_entity;
 const LIGHT_FRONT = home.front_light;
 const LIGHT_BACK = home.back_light;
 const BLIND_COVER = home.cover;
 
-const LR_ACTS = NG.activities.map(page => ({...page, n: page.name}));
-const BED_ACTS = (stock.activities || []).map(activity => ({
-  n: activity.name,
-  dev: activity.device,
-  vol: activity.volume_device || activity.device,
-  back: activity.back || 'Back',
-  ok: activity.select || 'Select',
-  dvr: Boolean(activity.dvr),
-  favorites: activity.favorites || [],
-}));
-const COL_ON  = { r:'#f27171', g:'#6ecf80', y:'#f2cd69', b:'#76b9fa' };
-const COL_OFF = { r:'rgba(180,40,40,0.35)', g:'rgba(40,160,40,0.35)',
-                  y:'rgba(190,160,0,0.35)', b:'rgba(40,60,200,0.35)' };
+// ── Hubs ──────────────────────────────────────────────────────────────────────
+// The card's own entity is the main hub. `stock:` adds a second hub on stock
+// Logitech firmware, selectable from the remote settings page. Each hub talks
+// to Home Assistant through its backend.
+//
+// With a Harmony-NG layout export, activities, keys and screen pages come from
+// the Hub. Without one, they come from the card config (`activities`, `devices`)
+// or, failing that, from the activity and device lists the integration reports.
 
+function configActivity(activity) {
+  return {
+    n: activity.name,
+    dev: activity.device,
+    vol: activity.volume_device || activity.device,
+    back: activity.back || 'Back',
+    ok: activity.select || 'Select',
+    dvr: Boolean(activity.dvr),
+    favorites: activity.favorites || [],
+  };
+}
+
+function createHub(key, settings, backendId, layout) {
+  const Backend = BACKENDS[backendId] || BACKENDS.stock;
+  const backend = new Backend(ha, settings.entity, {activityEntity: settings.activity_entity});
+  const activities = layout
+    ? layout.activities.map(page => ({...page, n: page.name}))
+    : (settings.activities || []).map(configActivity);
+  const devices = layout ? layout.devices : [...(settings.devices || [])];
+  return {
+    key,
+    settings,
+    entity: settings.entity,
+    backend,
+    layout,
+    acts: activities,
+    defActs: [...activities],
+    devs: devices,
+    defDevs: [...devices],
+    listedActivities: !layout && !settings.activities?.length,
+    listedDevices: !layout && !settings.devices?.length,
+    orderKey: 'harmony-remote-ng:' + settings.entity + ':',
+    label: settings.name || backend.label,
+  };
+}
+
+const stock = config.stock || {};
+const HUBS = {
+  lr: createHub('lr', config, setup.backend, setup.layout),
+  bed: stock.entity ? createHub('bed', stock, stock.backend || 'stock', null) : null,
+};
 
 // ── Order persistence — HA input_text + localStorage cache ────────────────────
 // Orders are stored in HA (synced across all devices) and mirrored to
@@ -757,36 +377,66 @@ function saveOrder(key, arr) {
   const isStr = typeof (arr[0] || '') === 'string';
   const names  = arr.map(x => isStr ? x : x.n);
   try { localStorage.setItem(key, JSON.stringify(names)); } catch(e) {}
-  if (stock.devices_order_helper) {
-    callHA('input_text', 'set_value', {entity_id: stock.devices_order_helper, value: JSON.stringify(names)});
+  if (H.settings.devices_order_helper) {
+    callHA('input_text', 'set_value', {entity_id: H.settings.devices_order_helper, value: JSON.stringify(names)});
   }
 }
 
-function loadOrdersFromHA(hass) {
+function loadOrdersFromHA(hub) {
   const entries = [
-    [stock.activities_order_helper, BED_ACTS, DEF_BED_ACTS],
-    [stock.devices_order_helper, ALL_BED_DEVS, DEF_BED_DEVS],
+    [hub.settings.activities_order_helper, hub.acts, hub.defActs, 'activities'],
+    [hub.settings.devices_order_helper, hub.devs, hub.defDevs, 'devices'],
   ];
-  for (const [helper, list, defaults] of entries) {
+  for (const [helper, list, defaults, kind] of entries) {
     if (!helper) continue;
     try {
-      const names = JSON.parse(hass.states[helper]?.state);
+      const names = JSON.parse(ha.state(helper)?.state);
       if (!Array.isArray(names) || !names.length) continue;
       applyOrder(names, list, defaults);
-      localStorage.setItem(stockOrder + (list === BED_ACTS ? 'activities' : 'devices'), JSON.stringify(names));
+      localStorage.setItem(hub.orderKey + kind, JSON.stringify(names));
     } catch {
       // The helper can be missing or empty. Retain the cached order.
     }
   }
 }
 
+// Fill a hub without configured activities or devices from the integration's lists.
+function refreshListedItems(hub) {
+  let changed = false;
+  if (hub.listedActivities) {
+    const names = hub.backend.activities();
+    if (names.join('\n') !== hub.defActs.map(activity => activity.n).join('\n')) {
+      hub.defActs = names.map(name => ({n: name}));
+      hub.acts.length = 0;
+      hub.acts.push(...hub.defActs);
+      loadSavedOrder(hub.orderKey + 'activities', hub.acts, hub.defActs);
+      changed = true;
+    }
+  }
+  if (hub.listedDevices) {
+    const names = hub.backend.devices();
+    if (names.join('\n') !== hub.defDevs.join('\n')) {
+      hub.defDevs = [...names];
+      hub.devs.length = 0;
+      hub.devs.push(...names);
+      loadSavedOrder(hub.orderKey + 'devices', hub.devs, hub.defDevs);
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 // ── Runtime state ─────────────────────────────────────────────────────────────
-let hub    = 'lr';
-let entity = LR_ENTITY;
-let ACTS   = LR_ACTS;
+let H = HUBS.lr;
+let ACTS = H.acts;
 let cur = {n: 'PowerOff'};
 let syncedActivity;
-let ordersLoaded = false;
+const ordersLoaded = new Set();
+
+// The hub's Harmony-NG layout, when the card has one.
+function hubLayout() {
+  return H.layout;
+}
 
 // ── LCD state ─────────────────────────────────────────────────────────────────
 let lcdOpen = false;
@@ -805,11 +455,10 @@ let _bTimer = null;         // brightness hold-to-repeat timer
 let _bRepeating = false;
 
 // ── HA helpers ────────────────────────────────────────────────────────────────
-async function callHA(domain, service, data) {
+// Run a Home Assistant request; report a failure on the LCD instead of throwing.
+async function attempt(request) {
   try {
-    if (config.demo) return true;
-    if (!host.hass) throw new Error('Open HArmony Remote-NG in Home Assistant');
-    await host.hass.callService(domain, service, data);
+    await request();
     return true;
   } catch (error) {
     const message = error.message || 'Command failed';
@@ -819,31 +468,27 @@ async function callHA(domain, service, data) {
   }
 }
 
-function chPgBtn(command) {
-  cmd(command);
+function callHA(domain, service, data) {
+  return attempt(() => ha.call(domain, service, data));
 }
 
 function volPress(command) {
-  const binding = hub === 'lr' ? ngKey(command) : {deviceId: cur.vol, command};
+  const binding = hubLayout() ? ngKey(command) : {deviceId: cur.vol, command};
   if (binding?.deviceId && binding.command) startRepeat(binding, 180);
 }
 
-function volRelease() {
-  stopRepeat();
-}
-
 function muteCmd() {
-  const binding = hub === 'lr' ? ngKey('VolumeMute') : {deviceId: cur.vol, command: 'Mute'};
+  const binding = hubLayout() ? ngKey('VolumeMute') : {deviceId: cur.vol, command: 'Mute'};
   if (binding?.deviceId && binding.command) fireCommand(binding);
 }
 
 // ── Lights & brightness ───────────────────────────────────────────────────────
 
+const HOME_KEYS = {front: 'Light1', back: 'Light2', blind: 'Socket1'};
+
 function lightSelect(which) {
   lightSel = which;
-  document.getElementById('light-front-btn').classList.toggle('light-sel', lightSel === 'front');
-  document.getElementById('light-back-btn').classList.toggle('light-sel',  lightSel === 'back');
-  document.getElementById('blind-btn').classList.toggle('light-sel',       lightSel === 'blind');
+  for (const [target, key] of Object.entries(HOME_KEYS)) handset.setKeySelected(key, lightSel === target);
 }
 
 function blindSelect() {
@@ -867,8 +512,7 @@ function lightToggle(which) {
 }
 
 // Tap = select; hold = toggle
-function lightBtnDown(which, e) {
-  if (e.type === 'touchstart') e.preventDefault(); // suppress synthetic mousedown
+function lightBtnDown(which) {
   if (_lightHoldTimer !== null) return;
   _lightHoldTimer = setTimeout(() => {
     _lightHoldTimer = null;
@@ -876,9 +520,7 @@ function lightBtnDown(which, e) {
   }, 500);
 }
 
-function lightBtnUp(which, e) {
-  // Suppress synthetic mouseup that follows touch events
-  if (e.type === 'mouseup' && e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return;
+function lightBtnUp(which) {
   if (_lightHoldTimer !== null) {
     // Released before hold fired — it's a tap → select
     clearTimeout(_lightHoldTimer);
@@ -889,7 +531,7 @@ function lightBtnUp(which, e) {
 }
 
 function lightBtnLeave() {
-  // Cancel hold timer on mouse-leave or touchcancel (no action)
+  // Cancel hold timer on pointer leave or cancel (no action)
   if (_lightHoldTimer !== null) {
     clearTimeout(_lightHoldTimer);
     _lightHoldTimer = null;
@@ -902,8 +544,7 @@ function _brightnessStep(delta) {
   callHA('light', 'turn_on', {entity_id: entityId, brightness_step_pct: delta});
 }
 
-function brightPress(delta, e) {
-  if (e && e.type === 'touchstart') e.preventDefault();
+function brightPress(delta) {
   if (!lightSel) return;
   if (lightSel === 'blind') {
     // Blind mode: single open/close call (motor runs until stop or fully open/closed)
@@ -937,22 +578,27 @@ function brightStop() {
   _bTimer = null;
 }
 
-function sendCommand(binding, target = entity) {
+function sendCommand(binding, backend = H.backend, options) {
   const {deviceId, command} = binding;
-  return callHA('remote', 'send_command', {entity_id: target, device: deviceId, command});
+  return attempt(() => backend.sendCommand({device: deviceId, command}, options));
+}
+
+function deviceName(deviceId) {
+  const device = hubLayout()?.devices.find(device => device.id === String(deviceId));
+  return device?.name || deviceId;
 }
 
 function fireCommand(binding) {
-  const device = NG.devices.find(device => device.id === String(binding.deviceId));
-  logCmd(device?.name || binding.deviceId, binding.command);
+  logCmd(deviceName(binding.deviceId), binding.command);
   cmdFlash(binding.command);
   return sendCommand(binding);
 }
 
 function ngKey(key) {
+  const NG = hubLayout();
   const binding = cur.keys?.[key];
   if (binding?.deviceId && binding.command) return binding;
-  if (!/^Number(?:[0-9]|Plus|Enter)$/.test(key) || !cur.numpadDevice || cur.numpadDisabled) return;
+  if (!NG || !/^Number(?:[0-9]|Plus|Enter)$/.test(key) || !cur.numpadDevice || cur.numpadDisabled) return;
   const device = NG.devices.find(device => device.id === String(cur.numpadDevice));
   const aliases = {NumberPlus: ['-', '.', 'Dash'], NumberEnter: ['Enter', 'Ent', '#']};
   const names = [key, ...(aliases[key] || [key.slice(-1)])].map(name => name.toLowerCase());
@@ -960,7 +606,8 @@ function ngKey(key) {
 }
 
 function commandBinding(command) {
-  if (hub === 'bed') {
+  const NG = hubLayout();
+  if (!NG) {
     const mapped = command === 'Back' ? cur.back : command === 'Select' ? cur.ok : command;
     return cur.dev && mapped && {deviceId: cur.dev, command: mapped};
   }
@@ -979,13 +626,13 @@ function startRepeat(binding, interval) {
   if (repeatInFlight) return;
   stopRepeat();
   const generation = repeatGeneration;
-  const target = entity;
+  const backend = H.backend;
   logCmd(binding.deviceId, binding.command);
   cmdFlash(binding.command);
   async function tick(delay) {
     if (generation !== repeatGeneration) return;
     repeatInFlight = true;
-    const sent = await sendCommand(binding, target);
+    const sent = await sendCommand(binding, backend);
     repeatInFlight = false;
     if (sent && generation === repeatGeneration) {
       repeatTimer = setTimeout(() => tick(interval), delay);
@@ -1011,29 +658,51 @@ function cmd(command) {
       return;
     }
     cmdFlash('Power Off');
-    return callHA('remote', 'turn_off', {entity_id: entity});
+    return attempt(() => H.backend.powerOff());
   }
   const binding = commandBinding(command);
   if (binding) return fireCommand(binding);
   cmdFlash('No mapping for ' + command);
 }
 
-// ── D-pad click ───────────────────────────────────────────────────────────────
-function dpadStart(e) {
-  const svg    = e.currentTarget.ownerSVGElement;
-  const touch = e.touches ? e.touches[0] : e;
-  const point = new DOMPoint(touch.clientX, touch.clientY).matrixTransform(svg.getScreenCTM().inverse());
-  const center = svg.querySelector('#ok-btn');
-  const dx = point.x - center.cx.baseVal.value;
-  const dy = point.y - center.cy.baseVal.value;
-  if (Math.hypot(dx, dy) < center.r.baseVal.value) { cmd('Select'); return; }
-  const direction = Math.abs(dx) > Math.abs(dy)
-    ? (dx > 0 ? 'DirectionRight' : 'DirectionLeft')
-    : (dy > 0 ? 'DirectionDown'  : 'DirectionUp');
-  // Direction opts: 1 initial press, faster repeat, no overshoot
-  const binding = commandBinding(direction);
-  if (binding) startRepeat(binding, 120);
+// ── Handset keys ──────────────────────────────────────────────────────────────
+// <harmony-handset> reports each key by Hub command name: "down" on press,
+// then "up" on release over the key or "cancel" when the pointer leaves first.
+const REPEAT_KEYS = new Set(['VolumeUp', 'VolumeDown', 'ChannelUp', 'ChannelDown',
+  'DirectionUp', 'DirectionDown', 'DirectionLeft', 'DirectionRight']);
+const LIGHT_KEYS = {Light1: 'front', Light2: 'back'};
+
+function keyDown(command) {
+  if (command === 'VolumeUp' || command === 'VolumeDown') return volPress(command);
+  if (command === 'ChannelUp' || command === 'ChannelDown') return cmd(command);
+  if (command.startsWith('Direction')) {
+    // Direction opts: 1 initial press, faster repeat, no overshoot
+    const binding = commandBinding(command);
+    if (binding) startRepeat(binding, 120);
+    return;
+  }
+  if (LIGHT_KEYS[command]) return lightBtnDown(LIGHT_KEYS[command]);
+  if (command === 'HomePlus') return brightPress(5);
+  if (command === 'HomeMinus') return brightPress(-5);
 }
+
+function keyUp(command, released) {
+  if (REPEAT_KEYS.has(command)) return stopRepeat();
+  if (command === 'HomePlus' || command === 'HomeMinus') return brightStop();
+  if (LIGHT_KEYS[command]) return released ? lightBtnUp(LIGHT_KEYS[command]) : lightBtnLeave();
+  if (!released) return;
+  if (command === 'Socket1') return blindSelect();
+  if (command === 'Activities') return actBtn();
+  if (command === 'Devices') return devBtn();
+  if (command === 'Mute') return muteCmd();
+  if (command === 'Socket2') return;
+  cmd(command);
+}
+
+handset.addEventListener('handset-key', ({detail: {command, phase}}) => {
+  if (phase === 'down') keyDown(command);
+  else keyUp(command, phase === 'up');
+}, {signal});
 
 // ── Activity switcher ─────────────────────────────────────────────────────────
 function renderActivity() {
@@ -1042,18 +711,9 @@ function renderActivity() {
   delete title.dataset.saved;
   title.classList.remove('cmd-flash');
   title.textContent = cur.n === 'PowerOff' ? 'Activities' : cur.n;
-  ['dvr-b','guide-b','info-b'].forEach(id => {
-    const el = document.getElementById(id);
-    const key = id === 'dvr-b' ? 'DVR' : el.textContent;
-    const on = hub === 'lr' ? Boolean(commandBinding(key)) : cur.dvr;
-    el.disabled = !on;
-  });
-  [['red','Red'], ['green','Green'], ['yellow','Yellow'], ['blue','Blue']].forEach(([id, key]) => {
-    const on = hub === 'lr' ? Boolean(commandBinding(key)) : cur.dvr;
-    const ring = document.getElementById(id + '-ring');
-    ring.style.setProperty('--ring-color', (on ? COL_ON : COL_OFF)[id[0]]);
-    document.getElementById(id + '-b').disabled = !on;
-  });
+  for (const key of ['DVR', 'Guide', 'Info', 'Red', 'Green', 'Yellow', 'Blue']) {
+    handset.setKeyEnabled(key, hubLayout() ? Boolean(commandBinding(key)) : Boolean(cur.dvr));
+  }
   if (lcdOpen) lcdGoPage(lcdPage);
   else renderLCDNav();
 }
@@ -1063,7 +723,7 @@ async function setAct(activity) {
     lcdGoPage(activityPages()[1] || 'activities');
     return;
   }
-  if (hub === 'lr' && NG.confirmActivity &&
+  if (hubLayout()?.confirmActivity &&
       (confirmActivity?.name !== activity.n || Date.now() > confirmActivity.until)) {
     confirmActivity = {name: activity.n, until: Date.now() + 4000};
     buildActPage();
@@ -1078,44 +738,44 @@ async function setAct(activity) {
     renderActivity();
     return;
   }
-  const target = {entity, name: activity.n, until: Date.now() + 60000};
+  const target = {entity: H.entity, name: activity.n, until: Date.now() + 60000};
   pendingActivity = target;
   cmdFlash(activity.n);
-  if (!await callHA('remote', 'turn_on', {entity_id: entity, activity: activity.n}) && pendingActivity === target) {
+  if (!await attempt(() => H.backend.startActivity(activity.n)) && pendingActivity === target) {
     pendingActivity = null;
   }
 }
 
 function setHub(h) {
-  if (h === 'bed' && !BED_ENTITY) return;
+  if (!HUBS[h]) return;
   stopRepeat();
-  hub = h;
-  entity = h === 'lr' ? LR_ENTITY : BED_ENTITY;
-  ACTS = h === 'lr' ? LR_ACTS : BED_ACTS;
+  H = HUBS[h];
+  ACTS = H.acts;
   pendingActivity = null;
   confirmActivity = null;
   homePage = 0;
   syncedActivity = undefined;
   configureConsoleLink();
-  if (host.hass) syncHass(host.hass);
+  if (host.hass) syncHass();
 }
 
-function syncHass(hass) {
+function syncHass() {
   if (config.demo) return;
-  renderStatus(hass);
-  if (!ordersLoaded) {
-    loadOrdersFromHA(hass);
-    ordersLoaded = true;
+  renderStatus();
+  if (!ordersLoaded.has(H.key)) {
+    loadOrdersFromHA(H);
+    ordersLoaded.add(H.key);
   }
-  const remote = hass.states[entity];
-  const select = hub === 'lr' ? hass.states[LR_ACTIVITY]?.state : undefined;
-  const name = remote?.attributes.current_activity || select;
-  const status = !remote || remote.state === 'unavailable' ? 'Unavailable' : name || 'PowerOff';
-  if (status === syncedActivity) return;
+  const listChanged = refreshListedItems(H);
+  const backend = H.backend;
+  const remote = backend.state();
+  const name = backend.currentActivity();
+  const status = !remote || remote === 'unavailable' ? 'Unavailable' : name || 'PowerOff';
+  if (status === syncedActivity && !listChanged) return;
   syncedActivity = status;
   stopRepeat();
   cur = ACTS.find(activity => activity.n === status) || {n: status};
-  const matching = pendingActivity?.entity === entity && Date.now() <= pendingActivity.until &&
+  const matching = pendingActivity?.entity === H.entity && Date.now() <= pendingActivity.until &&
     pendingActivity.name === status;
   if (matching) pendingActivity = null;
   if (lcdOpen && (matching || activityPages().includes(lcdPage) && lcdPage !== 'activities')) {
@@ -1131,7 +791,7 @@ function activityPages() {
   if (!ACTS.includes(cur)) return pages;
   if (!cur.channelsFirst) pages.push('macros');
   if (cur.channelsFirst && hasFavorites()) pages.push('channels');
-  if (hub === 'lr' && NG.numpadEnabled && !cur.numpadDisabled) pages.push('numpad');
+  if (hubLayout()?.numpadEnabled && !cur.numpadDisabled) pages.push('numpad');
   if (cur.channelsFirst) pages.push('macros');
   else if (hasFavorites()) pages.push('channels');
   return pages;
@@ -1195,12 +855,13 @@ function lcdOpenToPage(page) {
   lcdGoPage(page);
 }
 
+// ── Handset look ──────────────────────────────────────────────────────────────
 const buttonStyleKey = 'harmony-remote-ng:button-style:gloss:' + (config.entity || 'demo');
 
 function setButtonStyle(style, save = true) {
   const shaded = style === 'shaded';
   const name = shaded ? 'shaded' : 'flat';
-  document.querySelector('.rm').dataset.buttonStyle = name;
+  handset.setAttribute('keys', name);
   for (const option of ['flat', 'shaded']) {
     const button = document.getElementById('style-' + option + '-btn');
     button.classList.toggle('on', option === name);
@@ -1217,6 +878,11 @@ function loadButtonStyle() {
   setButtonStyle(choice, false);
 }
 
+function applyHandsetConfig() {
+  if (config.body) handset.setAttribute('body', config.body);
+  if (config.wordmark !== undefined) handset.setAttribute('wordmark', config.wordmark);
+}
+
 function openRemoteControls() {
   if (lcdOpen && lcdPage === 'dev') lcdGoPage('activities');
   else lcdOpenToPage('dev');
@@ -1224,7 +890,7 @@ function openRemoteControls() {
 
 function configureConsoleLink() {
   const link = document.getElementById('lcd-settings');
-  const address = hub === 'bed' ? stock.console_url || config.console_url : config.console_url;
+  const address = H.key === 'bed' ? stock.console_url || config.console_url : config.console_url;
   let url;
   try {
     url = new URL(address);
@@ -1243,13 +909,12 @@ function configureConsoleLink() {
   }
 }
 
-function renderStatus(hass) {
-  const settings = (hub === 'bed' ? stock.status : config.status) || {};
-  const states = hass?.states || {};
-  const battery = states[settings.battery_entity]?.state;
+function renderStatus() {
+  const settings = H.settings.status || {};
+  const battery = ha.state(settings.battery_entity)?.state;
   const percent = config.demo ? 87 : Number.parseFloat(battery);
   const available = Number.isFinite(percent) && percent >= 0 && percent <= 100;
-  const charging = states[settings.charging_entity]?.state === 'on';
+  const charging = ha.state(settings.charging_entity)?.state === 'on';
   const batteryDisplay = document.getElementById('lcd-battery');
   const batteryLabel = available
     ? (config.demo ? 'Example battery ' : 'Handset battery ') + Math.round(percent) + '%' + (charging ? ', charging' : '')
@@ -1260,10 +925,10 @@ function renderStatus(hass) {
   document.getElementById('lcd-battery-value').textContent = available ? Math.round(percent) + '%' : '—';
   document.getElementById('lcd-battery-level').setAttribute('width', available ? 13 * percent / 100 : 0);
 
-  const signal = states[settings.signal_entity];
+  const signal = ha.state(settings.signal_entity);
   const strength = Number.parseFloat(signal?.state);
   const unit = signal?.attributes?.unit_of_measurement;
-  const remote = states[entity]?.state;
+  const remote = H.backend.state();
   const connected = remote === 'on' || remote === 'off';
   let bars = connected ? 1 : 0;
   let signalLabel = connected ? 'Hub online, signal strength unavailable'
@@ -1287,7 +952,7 @@ function renderStatus(hass) {
 let clockZone;
 let clockFormat;
 function renderClock() {
-  const zone = host.hass?.config?.time_zone;
+  const zone = ha.timeZone;
   if (!clockFormat || clockZone !== zone) {
     clockZone = zone;
     const options = {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'};
@@ -1331,12 +996,16 @@ lcdPages.addEventListener('click', event => {
   }
 }, true);
 
+function exampleArtwork() {
+  return Boolean(hubLayout() && (config.demo || config.example_artwork));
+}
+
 function themeIcon(type, item) {
   const original = NEON[type][String(item.id)];
-  if (hub === 'lr' && (config.demo || config.example_artwork) && original === (item.n || item.name)) {
+  if (exampleArtwork() && original === (item.n || item.name)) {
     return new URL('examples/neon/' + type + '/' + item.id + '.png', assetRoot).href;
   }
-  return NG.icons[item.icon];
+  return hubLayout()?.icons[item.icon];
 }
 
 function updateHomePager() {
@@ -1375,17 +1044,16 @@ function buildActPage() {
       if (cur === activity) btn.setAttribute('aria-current', 'true');
       if (confirmActivity?.name === activity.n && Date.now() < confirmActivity.until) btn.classList.add('confirming');
       const src = themeIcon('activities', activity);
+      const exampleIcon = exampleArtwork() && NEON.activities[activity.id] === activity.n;
       if (src) {
         const icon = document.createElement('img');
         icon.src = src;
         icon.alt = '';
-        const exampleIcon = (config.demo || config.example_artwork) && NEON.activities[activity.id] === activity.n;
         icon.classList.toggle('wide', exampleIcon && NEON.wideIcons.includes(activity.id));
         btn.appendChild(icon);
       }
       const label = document.createElement('span');
-      const exampleLabel = hub === 'lr' && (config.demo || config.example_artwork) && NEON.activities[activity.id] === activity.n;
-      label.textContent = exampleLabel ? NEON.labels[activity.id] || activity.n : activity.n;
+      label.textContent = exampleIcon ? NEON.labels[activity.id] || activity.n : activity.n;
       btn.appendChild(label);
       btn.onclick = () => setAct(activity);
       panel.appendChild(btn);
@@ -1410,10 +1078,6 @@ function buildNumpad() {
 }
 
 // ── LCD favourites, screen buttons and device inventory ──────────────────────
-const ALL_BED_DEVS = [...(stock.devices || [])];
-const DEF_BED_ACTS = [...BED_ACTS];
-const DEF_BED_DEVS = [...ALL_BED_DEVS];
-
 function hasFavorites() {
   return Boolean(cur.favorites?.length);
 }
@@ -1432,7 +1096,7 @@ function ngButton(binding, iconOnly = false) {
   button.className = 'ch-btn';
   button.title = label;
   button.setAttribute('aria-label', label);
-  const src = NG.icons[binding.icon];
+  const src = hubLayout()?.icons[binding.icon];
   if (src) {
     const icon = document.createElement('img');
     icon.src = src;
@@ -1463,7 +1127,7 @@ function buildChannels() {
   const grid = document.getElementById('ch-grid');
   grid.replaceChildren();
   if (!hasFavorites()) return emptyLCD(grid, 'No favourites for this activity');
-  if (hub === 'lr') {
+  if (hubLayout()) {
     for (const binding of cur.favorites) grid.appendChild(ngButton(binding, cur.favoritesIconOnly));
     return;
   }
@@ -1471,9 +1135,7 @@ function buildChannels() {
     const button = document.createElement('button');
     button.className = 'ch-btn';
     button.textContent = label;
-    button.onclick = () => callHA('remote', 'send_command', {
-      entity_id: BED_ENTITY, device: cur.dev, command: [...digits], delay_secs: 0.18,
-    });
+    button.onclick = () => sendCommand({deviceId: cur.dev, command: [...digits]}, H.backend, {delaySecs: 0.18});
     grid.appendChild(button);
   }
 }
@@ -1496,9 +1158,9 @@ let _devTab = 'mapped';
 let _devId  = null;
 
 function buildDevList() {
-  const devs = hub === 'lr' ? NG.devices : ALL_BED_DEVS;
+  const devs = H.devs;
   const doneFn = () => {
-    saveOrder(stockOrder + 'devices', ALL_BED_DEVS);
+    saveOrder(H.orderKey + 'devices', H.devs);
     buildDevList();
   };
   const list = document.getElementById('dev-list');
@@ -1521,7 +1183,7 @@ function buildDevList() {
     arrow.setAttribute('aria-hidden', 'true');
     button.append(label, arrow);
     button.onclick = () => showDevCmds(name, device.id);
-    if (hub === 'bed') {
+    if (!hubLayout()) {
       button.setAttribute('data-xdnd', '1');
       button._xItem = device;
       attachListDrag(button, device, devs, doneFn);
@@ -1549,7 +1211,7 @@ function showDevTab(tab) {
 function renderDevCmds() {
   const grid = document.getElementById('dev-cmds');
   grid.replaceChildren();
-  const device = NG.devices.find(device => device.id === _devId);
+  const device = hubLayout()?.devices.find(device => device.id === _devId);
   const commands = _devTab === 'mapped'
     ? [...Object.values(cur.keys || {}), ...(cur.buttons || []), ...(cur.favorites || [])]
         .filter(binding => String(binding.deviceId) === _devId)
@@ -1577,14 +1239,21 @@ function devBtn() {
 
 // ── Page 3: Hub buttons ───────────────────────────────────────────────────────
 function updateHubBtns() {
-  document.getElementById('hub-lr-btn').classList.toggle('on',  hub === 'lr');
-  document.getElementById('hub-bed-btn').classList.toggle('on', hub === 'bed');
+  document.getElementById('hub-lr-btn').classList.toggle('on',  H.key === 'lr');
+  document.getElementById('hub-bed-btn').classList.toggle('on', H.key === 'bed');
+}
+
+function labelHubBtns() {
+  document.getElementById('hub-lr-btn').textContent = HUBS.lr.label;
+  const second = document.getElementById('hub-bed-btn');
+  second.hidden = !HUBS.bed;
+  if (HUBS.bed) second.textContent = HUBS.bed.label;
 }
 
 // ── Command log ───────────────────────────────────────────────────────────────
 function logCmd(device, command) {
   const t = new Date().toTimeString().slice(0, 8);
-  CMD_LOG.unshift({ t, device, command });
+  CMD_LOG.unshift({ t, device: String(device), command });
   if (CMD_LOG.length > LOG_MAX) CMD_LOG.pop();
   if (lcdOpen && lcdPage === 'dev') renderLog();
 }
@@ -1612,7 +1281,7 @@ function renderLog() {
     for (const [className, text] of [
       ['log-time', entry.t + ' '],
       ['log-dev', entry.device.split(' ')[0] + ' '],
-      ['log-cmd', entry.command],
+      ['log-cmd', String(entry.command)],
     ]) {
       const span = document.createElement('span');
       span.className = className;
@@ -1623,7 +1292,7 @@ function renderLog() {
   }
 }
 
-// ── Stock hub device-list reordering ─────────────────────────────────────────
+// ── Device-list reordering (hubs without a Harmony-NG layout) ────────────────
 let _ldrag = null;
 let _lScrollRAF = null;
 let _lScrollDir = 0;
@@ -1795,29 +1464,23 @@ function listDragDrop() {
 document.getElementById('lcd-act-name').addEventListener('click', lcdToggle);
 
 // ── Init ──────────────────────────────────────────────────────────────────────
-document.getElementById('ok-btn').addEventListener('click', () => cmd('Select'));
-
 // Instant load from localStorage cache
-const stockOrder = 'harmony-remote-ng:' + BED_ENTITY + ':';
-loadSavedOrder(stockOrder + 'activities', BED_ACTS, DEF_BED_ACTS);
-loadSavedOrder(stockOrder + 'devices', ALL_BED_DEVS, DEF_BED_DEVS);
-
-document.addEventListener('mouseup', stopRepeat);
-document.addEventListener('touchend', stopRepeat);
-document.addEventListener('touchcancel', stopRepeat);
-if (config.demo) cur = LR_ACTS.find(activity => activity.n === config.demo_activity) || LR_ACTS[0] || cur;
-for (const [id, target] of [
-  ['light-front-btn', LIGHT_FRONT], ['light-back-btn', LIGHT_BACK], ['blind-btn', BLIND_COVER],
-]) {
-  const button = document.getElementById(id);
-  if (!target) {
-    button.disabled = true;
-    button.classList.add('rb-placeholder');
-  }
+for (const hub of Object.values(HUBS)) {
+  if (!hub || hub.layout) continue;
+  loadSavedOrder(hub.orderKey + 'activities', hub.acts, hub.defActs);
+  loadSavedOrder(hub.orderKey + 'devices', hub.devs, hub.defDevs);
 }
+if (setup.layoutNote) logCmd('Card', setup.layoutNote);
+
+if (config.demo) cur = HUBS.lr.acts.find(activity => activity.n === config.demo_activity) || HUBS.lr.acts[0] || cur;
+for (const [key, target] of [['Light1', LIGHT_FRONT], ['Light2', LIGHT_BACK], ['Socket1', BLIND_COVER]]) {
+  handset.setKeyEnabled(key, Boolean(target));
+}
+applyHandsetConfig();
 loadButtonStyle();
+labelHubBtns();
 configureConsoleLink();
-renderStatus(host.hass);
+renderStatus();
 renderClock();
 const clockTimer = setInterval(renderClock, 10000);
 signal.addEventListener('abort', () => clearInterval(clockTimer), {once: true});

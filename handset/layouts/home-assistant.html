@@ -1,0 +1,395 @@
+<!--
+  Harmony-NX handset layout: "home-assistant".
+  Based on the Harmony 950, with a number pad and Power in place of Exit.
+
+  build.py reads the style and template blocks below into harmony-handset.js.
+  Every key carries data-key with the Hub command name it reports.
+  The screen slot sits where the 950's touchscreen is.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .rm {
+    width: 220px;
+    background: #111;
+    border: 1px solid #1e1e1e;
+    border-radius: 32px;
+    padding: 14px 12px 37px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+    --key-face: #252525;
+    --key-edge: #505050;
+    --key-border-width: 2px;
+    --key-gap: 5px;
+    --key-height: 32px;
+  }
+
+  .remote-wordmark {
+    color: #e4e0dc;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -.04em;
+    line-height: 1.5;
+    text-align: center;
+    width: 100%;
+  }
+
+  /* The screen slot. Gloss bodies draw their glass over it. */
+  .screen-frame { width: 100%; position: relative; border-radius: 8px; }
+  .screen-frame ::slotted(*) { width: 100%; }
+
+  /* ── Remote buttons ── */
+  .row { display: flex; gap: var(--key-gap); width: 100%; }
+  .rb, .cb {
+    appearance: none;
+    background: var(--key-face);
+    border: var(--key-border-width) solid var(--key-edge);
+    border-radius: 7px;
+    color: #aaa;
+    cursor: pointer;
+    min-width: 0;
+    padding: 0;
+    flex: 1;
+    transition: background-color .12s, color .12s, border-color .12s;
+  }
+  .rb {
+    height: var(--key-height);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: inherit;
+    font-size: 11px;
+    line-height: 1;
+  }
+  :is(.rb, .cb):not(:disabled):is(:hover, :active) {
+    background: #303030;
+    border-color: #777;
+    color: #fff;
+  }
+  :is(.rb, .cb, .pp):focus-visible {
+    outline: 2px solid #aaa;
+    outline-offset: -3px;
+  }
+  .rb svg, .pp svg { pointer-events: none; }
+  .rb, .cb, .pp { touch-action: manipulation; }
+  /* Keys that repeat or tell a tap from a hold must not start a scroll. */
+  .navigation, .rocker-row { touch-action: none; }
+
+  .rocker-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 43px minmax(0, 1fr);
+    grid-template-rows: repeat(2, var(--key-height));
+    gap: var(--key-gap);
+    width: 100%;
+    padding-top: 5px;
+    border-top: 1px solid #222;
+  }
+  .split-rocker {
+    grid-area: 1 / 2 / span 2;
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    border: var(--key-border-width) solid var(--key-edge);
+    border-radius: 7px;
+    overflow: hidden;
+    background: var(--key-face);
+  }
+  .pp {
+    appearance: none;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #aaa;
+    cursor: pointer;
+    transition: background-color .12s;
+  }
+  .pp + .pp { border-top: 1px solid var(--key-edge); }
+  .pp:is(:hover, :active) { background: #303030; }
+
+  .navigation {
+    position: relative;
+    width: 100%;
+    --key-face: #242424;
+  }
+  .nav-cluster {
+    display: block;
+    width: calc(100% - var(--key-border-width));
+    height: auto;
+    margin-inline: auto;
+    overflow: visible;
+    stroke-width: var(--key-border-width);
+  }
+  .navigation .nav-slot {
+    position: absolute;
+    width: calc((100% - var(--key-border-width)) * .44021739);
+    height: calc(100% / 7);
+    border: 0;
+    background: transparent;
+  }
+  /* Button faces span x=16..178 and y=32..80 in the fitted SVG viewBox. */
+  .nav-slot.top { top: 0; font-size: 9px; color: #e0e0e0; }
+  .nav-slot.bottom { bottom: 0; }
+  .nav-slot.left { left: calc(var(--key-border-width) / 2); }
+  .nav-slot.right { right: calc(var(--key-border-width) / 2); }
+  .navigation .nav-slot:is(:hover, :active) { background: transparent; }
+  .navigation:has(.nav-slot.top.left:is(:hover, :active, :focus-visible)) .nav-face-tl,
+  .navigation:has(.nav-slot.top.right:is(:hover, :active, :focus-visible)) .nav-face-tr,
+  .navigation:has(.nav-slot.bottom.left:is(:hover, :active, :focus-visible)) .nav-face-bl,
+  .navigation:has(.nav-slot.bottom.right:is(:hover, :active, :focus-visible)) .nav-face-br {
+    fill: #303030;
+    stroke: #777;
+  }
+
+  .sf, .diamond { fill: var(--key-face); stroke: var(--key-edge); }
+  .okc { cursor: pointer; }
+  .okc:is(:hover, :active) + .sf { fill: #303030; }
+  .hit { fill: transparent; stroke: none; cursor: pointer; }
+  .hit:is(:hover, :active) { fill: rgba(255,255,255,0.08); }
+  .nav-labels { pointer-events: none; }
+  .eg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--key-gap); width: 100%; }
+  .guide-keys {
+    gap: 0;
+    border: var(--key-border-width) solid var(--key-edge);
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--key-face);
+  }
+  .guide-keys > .rb {
+    height: 24px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .guide-keys > .rb + .rb { border-left: 1px solid var(--key-edge); }
+
+  .cb { height: 18px; position: relative; --ring-color: var(--ring-on); }
+  .cb:disabled { --ring-color: var(--ring-off); }
+  .cb[data-key="Red"]    { --ring-on: #f27171; --ring-off: rgba(180,40,40,0.35); }
+  .cb[data-key="Green"]  { --ring-on: #6ecf80; --ring-off: rgba(40,160,40,0.35); }
+  .cb[data-key="Yellow"] { --ring-on: #f2cd69; --ring-off: rgba(190,160,0,0.35); }
+  .cb[data-key="Blue"]   { --ring-on: #76b9fa; --ring-off: rgba(40,60,200,0.35); }
+  .cb-ring {
+    position: absolute;
+    inset: 3px 6px;
+    border: 2px solid var(--ring-color, transparent);
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  .cb:not(:disabled) .cb-ring {
+    box-shadow: 0 0 4px color-mix(in srgb, var(--ring-color, transparent) 55%, transparent);
+  }
+  .guide-keys > .rb:disabled { color: #666; cursor: default; }
+
+  /* Shaded finish from the button artwork, applied to the existing key geometry. */
+  .rm[data-button-style="shaded"] {
+    --shaded-face: linear-gradient(to bottom, #343434 0%, #2d2d2d 28%, #242424 62%, #1c1c1c 100%);
+    --shaded-rim: linear-gradient(to bottom, #666666 0%, #3a3a3a 45%, #151515 100%);
+    --shaded-rocker: linear-gradient(to bottom, #282828 0%, #212121 14%, #1d1d1d 28%, #222222 48%, #2a2a2a 68%, #323232 86%, #2a2a2a 100%);
+    --shaded-rocker-rim: linear-gradient(to bottom, #464646 0%, #282828 35%, #484848 75%, #5a5a5a 100%);
+    --shaded-shadow: 0 2px 4px #0009, inset 0 1px #fff2;
+  }
+  .rm[data-button-style="shaded"] :is(.rb, .cb, .guide-keys, .split-rocker) {
+    background: var(--shaded-face) padding-box, var(--shaded-rim) border-box;
+    border-color: transparent;
+    box-shadow: var(--shaded-shadow);
+  }
+  .rm[data-button-style="shaded"] .split-rocker {
+    background: var(--shaded-rocker) padding-box, var(--shaded-rocker-rim) border-box;
+  }
+  .rm[data-button-style="shaded"] :is(.guide-keys > .rb, .navigation .nav-slot) {
+    background: transparent;
+    box-shadow: none;
+  }
+  .rm[data-button-style="shaded"] .guide-keys > .rb + .rb { border-left-color: #121212; }
+  .rm[data-button-style="shaded"] .pp + .pp { border-top-color: #121212; }
+  .rm[data-button-style="shaded"] :is(.rb, .cb, .pp):not(:disabled):hover { filter: brightness(1.14); }
+  .rm[data-button-style="shaded"] :is(.rb, .cb, .pp):not(:disabled):active { filter: brightness(.88); }
+
+  .rm[data-button-style="shaded"] .nav-cluster :is(.sf,.diamond) {
+    fill: url(#nav-shaded-face);
+    stroke: url(#nav-shaded-rim);
+    filter: url(#nav-shaded-key);
+  }
+  .rm[data-button-style="shaded"] .nav-cluster .nav-rocker {
+    fill: url(#nav-shaded-rocker);
+    stroke: url(#nav-shaded-rocker-rim);
+    filter: url(#nav-shaded-rocker-light);
+  }
+  .rm[data-button-style="shaded"] .nav-cluster .diamond { fill: url(#nav-shaded-dpad); }
+  .rm[data-button-style="shaded"] .nav-cluster .okc + circle { fill: url(#nav-shaded-ok); }
+  .rm[data-button-style="shaded"] .nav-slot { color: #ececec; text-shadow: 0 1px 1px #000a; }
+
+  /* ── Home control cluster ── */
+  .rb.selected { color: #ffcc44 !important; }
+  .rb[data-group="home"]:disabled {
+    opacity: 0.18;
+    pointer-events: none;
+  }
+</style>
+
+<template>
+<!-- Inline SVG icon definitions — no external dependencies -->
+<svg style="display:none">
+  <defs>
+    <g id="ico-power">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M7 6a7.75 7.75 0 1 0 10 0"/>
+      <path d="M12 4l0 8"/>
+    </g>
+    <g id="ico-skip-back">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M20 5v14l-12 -7z"/>
+      <path d="M4 5l0 14"/>
+    </g>
+    <g id="ico-skip-fwd">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M4 5v14l12 -7z"/>
+      <path d="M20 5l0 14"/>
+    </g>
+    <g id="ico-stop">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M5 5m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z"/>
+    </g>
+    <g id="ico-circle">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/>
+    </g>
+    <g id="ico-bulb">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3"/>
+      <path d="M9.7 17l4.6 0"/>
+    </g>
+    <g id="ico-plug-uk">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <rect x="2.5" y="2.5" width="19" height="19" rx="2"/>
+      <rect x="10" y="5.5" width="4" height="3.5" rx="0.5"/>
+      <rect x="5" y="13" width="5.5" height="3.5" rx="0.5"/>
+      <rect x="13.5" y="13" width="5.5" height="3.5" rx="0.5"/>
+    </g>
+    <g id="ico-sun">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/>
+      <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/>
+    </g>
+    <g id="ico-blind">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+      <path fill="currentColor" stroke="none" d="M3,2H21A1,1 0 0,1 22,3V5A1,1 0 0,1 21,6H20V13A1,1 0 0,1 19,14H13V16.17C14.17,16.58 15,17.69 15,19A3,3 0 0,1 12,22A3,3 0 0,1 9,19C9,17.69 9.83,16.58 11,16.17V14H5A1,1 0 0,1 4,13V6H3A1,1 0 0,1 2,5V3A1,1 0 0,1 3,2M12,18A1,1 0 0,0 11,19A1,1 0 0,0 12,20A1,1 0 0,0 13,19A1,1 0 0,0 12,18Z"/>
+    </g>
+  </defs>
+</svg>
+
+<div class="rm" part="body">
+
+  <div class="remote-wordmark" part="wordmark"></div>
+
+  <div class="screen-frame" part="screen"><slot name="screen"></slot></div>
+
+  <div class="row">
+    <button class="rb" data-key="PowerOff" aria-label="Power">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-power"/></svg>
+    </button>
+    <button class="rb" data-key="Menu">Menu</button>
+  </div>
+
+  <div class="rocker-row">
+    <button class="rb" data-key="SkipBack" aria-label="Skip back">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-skip-back"/></svg>
+    </button>
+    <div class="split-rocker">
+      <button type="button" class="pp" aria-label="Play" data-key="Play">
+        <svg width="11" height="13" viewBox="0 0 11 13"><polygon points="0,0 11,6.5 0,13" fill="#aaa"/></svg>
+      </button>
+      <button type="button" class="pp" aria-label="Pause" data-key="Pause">
+        <svg width="11" height="13" viewBox="0 0 11 13"><rect x="0" y="0" width="4" height="13" fill="#aaa" rx="0.5"/><rect x="7" y="0" width="4" height="13" fill="#aaa" rx="0.5"/></svg>
+      </button>
+    </div>
+    <button class="rb" data-key="SkipForward" aria-label="Skip forward">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-skip-fwd"/></svg>
+    </button>
+    <button class="rb" data-key="Record" aria-label="Record" style="color:#aa3030">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aa3030" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="position:relative;top:2px"><use href="#ico-circle"/></svg>
+    </button>
+    <button class="rb" data-key="Stop" aria-label="Stop">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="position:relative;top:2px"><use href="#ico-stop"/></svg>
+    </button>
+  </div>
+
+  <div class="navigation">
+    <!-- HANDSET_NAVIGATION -->
+    <template id="navigation-hit-areas">
+    <rect class="hit" x="16" y="96" width="108" height="104" clip-path="url(#vol-clip)" data-key="VolumeUp"/>
+    <rect class="hit" x="16" y="200" width="108" height="104" clip-path="url(#vol-clip)" data-key="VolumeDown"/>
+    <rect class="hit" x="276" y="96" width="108" height="104" clip-path="url(#ch-clip)" data-key="ChannelUp"/>
+    <rect class="hit" x="276" y="200" width="108" height="104" clip-path="url(#ch-clip)" data-key="ChannelDown"/>
+    <circle class="hit" cx="200" cy="200" r="120" clip-path="url(#dpad-clip)" data-dpad=""/>
+    </template>
+    <button class="rb nav-slot top left" data-key="Activities">ACTIVITIES</button>
+    <button class="rb nav-slot top right" data-key="Devices">DEVICES</button>
+    <button class="rb nav-slot bottom left" data-key="Mute" aria-label="Mute"></button>
+    <button class="rb nav-slot bottom right" data-key="Back" aria-label="Back"></button>
+  </div>
+
+  <div class="eg guide-keys">
+    <button class="rb" data-key="DVR">DVR</button>
+    <button class="rb" data-key="Guide">Guide</button>
+    <button class="rb" data-key="Info">Info</button>
+  </div>
+
+  <div class="eg">
+    <button class="rb" data-key="1">1</button>
+    <button class="rb" data-key="2">2</button>
+    <button class="rb" data-key="3">3</button>
+    <button class="rb" data-key="4">4</button>
+    <button class="rb" data-key="5">5</button>
+    <button class="rb" data-key="6">6</button>
+    <button class="rb" data-key="7">7</button>
+    <button class="rb" data-key="8">8</button>
+    <button class="rb" data-key="9">9</button>
+    <button class="rb" data-key="Star">*</button>
+    <button class="rb" data-key="0">0</button>
+    <button class="rb" data-key="Pound">#</button>
+  </div>
+
+  <div class="row">
+    <button class="cb" data-key="Red"    aria-label="Red"   ><span class="cb-ring"></span></button>
+    <button class="cb" data-key="Green"  aria-label="Green" ><span class="cb-ring"></span></button>
+    <button class="cb" data-key="Yellow" aria-label="Yellow"><span class="cb-ring"></span></button>
+    <button class="cb" data-key="Blue"   aria-label="Blue"  ><span class="cb-ring"></span></button>
+  </div>
+
+  <!-- ── Home control cluster: two lights, two sockets and a +/- rocker, as on the 950 ── -->
+  <div class="rocker-row">
+    <button class="rb" data-key="Light1" data-group="home" aria-label="Light 1">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-bulb"/></svg>
+    </button>
+
+    <div class="split-rocker">
+      <button type="button" class="pp" data-key="HomePlus" aria-label="Plus">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-sun"/></svg>
+      </button>
+      <button type="button" class="pp" data-key="HomeMinus" aria-label="Minus">
+        <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-sun"/></svg>
+      </button>
+    </div>
+
+    <!-- Socket 1 shows a blind in this layout. -->
+    <button class="rb" data-key="Socket1" data-group="home" aria-label="Socket 1">
+      <svg viewBox="0 0 24 24" width="14" height="14"><use href="#ico-blind"/></svg>
+    </button>
+
+    <button class="rb" data-key="Light2" data-group="home" aria-label="Light 2">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-bulb"/></svg>
+    </button>
+
+    <button class="rb" data-key="Socket2" data-group="home" aria-label="Socket 2" disabled>
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#ico-plug-uk"/></svg>
+    </button>
+  </div>
+
+</div>
+</template>
