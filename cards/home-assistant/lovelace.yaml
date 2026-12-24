@@ -1,5 +1,6 @@
 type: custom:harmony-remote-ng-card
 entity: remote.living_room
+# backend: harmony_ng # Optional. Read from the entity's integration when left out.
 activity_entity: select.living_room_harmony_hub_activity
 example_artwork: true
 console_url: http://harmony-hub.local:8089 # Use your hub web console address.
@@ -12,7 +13,7 @@ home_controls:
   back_light: light.back_light
   cover: cover.blind_safe
   cover_stop_scene: scene.pause_blind
-stock:
+stock: # Optional second hub on stock Logitech firmware.
   entity: remote.bedroom
   devices_order_helper: input_text.hr_bed_devs
   activities_order_helper: input_text.hr_bed_acts

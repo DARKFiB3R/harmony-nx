@@ -1,6 +1,8 @@
-# HArmony Remote-NG
+# Harmony-NX
 
-A Home Assistant dashboard card for a Harmony Hub running [Harmony-NG firmware](https://github.com/iranl/harmony-ng). It pairs the original Remote WIP button layout with an expanding Neon LCD. The touchscreen follows the selected handset slot’s activity order, screen buttons, number pad, favourites and device pages. Commands use Home Assistant’s signed-in session and the installed [Harmony NG integration](https://github.com/alexdelprete/ha-harmony-ng).
+This is a Harmony remote design for any app that controls a Logitech Harmony Hub, allowing you to easily put the same handset, with a working touchscreen, in a Home Assistant dashboard, a desktop window or a hub console.
+
+The remote is a web component, `<harmony-handset>`, with no controller code of its own. It draws the handset and reports which key was pressed and for how long. Each app decides what a key does. The first app is a Home Assistant card that works with hubs on stock Logitech firmware and with hubs running [Harmony-NG](https://github.com/iranl/harmony-ng).
 
 <table align="center">
   <tr>
@@ -15,58 +17,47 @@ A Home Assistant dashboard card for a Harmony Hub running [Harmony-NG firmware](
   </tr>
 </table>
 
+## What is in this repository
+
+| Path | What it is |
+|---|---|
+| [handset/](handset/) | The `<harmony-handset>` component: layouts, bodies, key styles and the screen slot. |
+| [artwork/](artwork/) | The navigation drawing and the gloss shells the component is built from. |
+| [cards/home-assistant/](cards/home-assistant/) | The Home Assistant card, its backends, examples and the Harmony-NG layout export. |
+| [neon/](neon/), [examples/](examples/) | The Neon touchscreen theme and a demo layout. |
+| [build.py](build.py) | Builds `harmony-handset.js` and the card module. |
+
 ## Button layout
 
-The overall design is based on the Harmony 950 remote. I added the numpad just because I could. The Back and Exit buttons did basically the same thing in my setup, so I kept a single Back button and replaced the Exit button with the Power button.
+The overall design is based on the Harmony 950 remote. I added the numpad just because I could. The Back and Exit buttons did basically the same thing in my setup, so I kept a single Back button and replaced the Exit button with the Power button. This is the `home-assistant` layout. An exact 950 layout is planned.
 
 ## Preview the Neon example
 
 Use Python 3.10 or later. From the repository root, run:
 
 ```sh
-python build-harmony-card.py
+python build.py
 python -m http.server 8000
 ```
 
 Open [the demo](http://localhost:8000/examples/preview.html) and expand the LCD. It uses the original 950 layout in [examples/neon-layout.json](examples/neon-layout.json), with artwork in [examples/neon/](examples/neon/). Demo mode never calls Home Assistant services.
 
-## Install in Home Assistant
+## Home Assistant card
 
-1. Install the [Harmony NG integration](https://github.com/alexdelprete/ha-harmony-ng) and add your hub.
-2. Build the card with `python build-harmony-card.py`. Copy the generated module and the `neon/` and `examples/` directories into `/config/www/harmony-remote-ng/`. The assets and layout are resolved relative to the module, so an existing installation can keep its folder name.
-3. On a machine with access to the Home Assistant configuration directory and the hub, run the export below. Use the slot assigned to your touchscreen remote and add `--hub YOUR_HUB_ADDRESS` if Home Assistant has multiple Harmony NG entries.
+The card runs against either integration:
 
-   ```sh
-   python export-ng-layout.py --config-dir /config --slot 1 \
-     --output /config/www/harmony-remote-ng/ng-layout.json
-   ```
+- **Stock Logitech firmware**, through Home Assistant's built-in [Logitech Harmony Hub](https://www.home-assistant.io/integrations/harmony/) integration. You list each activity's devices in the card config.
+- **Harmony-NG firmware**, through the [Harmony NG integration](https://github.com/Harmony-NG/ha-harmony-ng). The card can also load the Hub's own touchscreen layout: screen buttons, favourites, number pad and device pages.
 
-4. Register `/local/harmony-remote-ng/harmony-remote-ng-card.js` as a JavaScript module under **Settings → Dashboards → Resources**. Add the card to a panel view and substitute your Harmony NG remote entity:
+The card picks the backend from the entity's integration. See the [card's README](cards/home-assistant/README.md) to install it and for what each backend supports.
 
-   ```yaml
-   type: custom:harmony-remote-ng-card
-   entity: remote.harmony_ng
-   ```
+## Use the handset in another app
 
-   Use [dashboard.json](dashboard.json) as a full dashboard example. The [original Lovelace configuration](examples/lovelace.yaml) shows optional settings for an activity-select entity, lights, a blind, and a second hub running stock Logitech firmware. Set `example_artwork: true` to reuse the original icons for matching activity and device IDs and names.
-
-After changing the touchscreen mapping on the hub, rerun the export and reload the dashboard. A single installation can use more than one exported layout by setting `layout` on the corresponding card to a different same-origin JSON file. When replacing the generated module, update the resource URL’s `?v=` value to refresh the browser cache.
-
-The export includes labels, command names, bindings, layout settings and display icons. The hub credentials and low-level command definitions stay in Home Assistant and on the Hub. Keep private config files and rollback archives outside this repository.
-
-## LCD status bar
-
-Set the card's `console_url` to your Harmony NG web console address. The LCD cog opens it in a new browser tab. The connection icon opens the hub selector and command log.
-
-The clock uses Home Assistant's configured time zone. The optional `status.battery_entity` and `status.charging_entity` show the handset's battery percentage and charging state. Set `status.signal_entity` if you have a handset signal-strength sensor in dBm or percent. Without that sensor, the bars indicate whether the hub is available to Home Assistant.
-
-## Button style
-
-Open the remote settings from the LCD connection icon and choose **Flat** or **Shaded**. The choice is saved in that browser for this remote. Shaded is the initial style. Set `button_style: flat` in the card config to start with Flat.
+Run `python build.py` and copy `harmony-handset.js` into your app. The [handset README](handset/README.md) lists its attributes, events and methods.
 
 ## Artwork
 
-The card build reads the [navigation drawing](artwork/navigation/handset-navigation.svg) and [gloss shells](artwork/shells/). It uses gloss v5, with v3 retained as an alternate.
+The build reads the [navigation drawing](artwork/navigation/handset-navigation.svg) and the [gloss shells](artwork/shells/). Gloss v5 is the default body. Gloss v3 and a flat body are alternatives.
 
 Neon wallpaper, tiles and original icons by DARKFiB3R. See [asset licences and credits](neon/LICENSES.md) for bundled artwork and third-party notices.
 
